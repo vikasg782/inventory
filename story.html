@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Kennel Built to Last</title>
+<style>
+/* =============================================
+   UMEKA – "A Kennel Built to Last"
+   An animated short. Pure SVG + CSS keyframes.
+   ============================================= */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:        #17110A;
+  --ink-soft:   #241A0F;
+  --cream:      #FAF5EC;
+  --gold:       #C8922A;
+  --gold-light: #E8B84B;
+  --brown:      #6B3F1A;
+  --green:      #3D5A3E;
+  --rust:       #A6572E;
+  --muted:      #A6957A;
+  --font-display: 'Playfair Display', Georgia, 'Iowan Old Style', serif;
+  --font-ui: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+body {
+  background:
+    radial-gradient(120% 80% at 50% 0%, #2A1E11 0%, var(--ink) 55%, #0E0A05 100%);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 3vw, 40px);
+}
+
+.film { width: min(1180px, 100%); display: flex; flex-direction: column; gap: 18px; }
+
+/* ---- Header ---- */
+.film-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.film-title { font-family: var(--font-display); font-size: clamp(22px, 3vw, 34px); font-weight: 700; letter-spacing: 0.01em; }
+.film-meta { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+
+/* ---- Stage ---- */
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0B0805;
+  box-shadow: 0 0 0 1px rgba(200,146,42,0.35), 0 30px 80px rgba(0,0,0,0.65), 0 0 90px rgba(200,146,42,0.10);
+}
+
+.scene {
+  position: absolute; inset: 0;
+  opacity: 0; visibility: hidden;
+  transition: opacity 520ms ease;
+}
+.scene.is-active { opacity: 1; visibility: visible; }
+.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.stage.is-paused .scene,
+.stage.is-paused .scene * { animation-play-state: paused !important; }
+
+/* ---- Captions & title cards ---- */
+.cap {
+  position: absolute; left: 50%; bottom: 5.5%;
+  transform: translateX(-50%);
+  width: min(84%, 900px);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.9vw, 25px);
+  line-height: 1.45;
+  color: var(--cream);
+  text-shadow: 0 2px 18px rgba(0,0,0,0.85), 0 1px 2px rgba(0,0,0,0.9);
+  opacity: 0;
+}
+.scene.is-active .cap { animation: capIn 900ms 500ms ease both; }
+/* scene 7 runs two lines: the first steps aside before the second arrives */
+.scene.is-active .cap.first { animation: capIn 900ms 500ms ease both, capOut 700ms 7.4s ease forwards; }
+.scene.is-active .cap.late  { animation: capSwap 900ms 8s ease both; }
+
+.card {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; text-align: center; padding: 5%;
+}
+.card .eyebrow { font-size: clamp(10px, 1.1vw, 13px); letter-spacing: 0.42em; text-transform: uppercase; color: var(--gold); }
+.card .big { font-family: var(--font-display); font-size: clamp(28px, 5.6vw, 68px); line-height: 1.06; text-wrap: balance; }
+.card .sub { font-size: clamp(11px, 1.4vw, 16px); color: var(--muted); letter-spacing: 0.06em; }
+.card .rule { width: 74px; height: 2px; background: var(--gold); opacity: 0.9; }
+.card.end { justify-content: flex-start; padding-top: 6.5%; gap: 18px; }
+.card.end .big { font-size: clamp(22px, 4.2vw, 52px); max-width: 15ch; }
+.card .wordmark {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(20px, 3vw, 38px); letter-spacing: 0.36em;
+  color: var(--gold-light); text-indent: 0.36em;
+}
+
+.stamp {
+  position: absolute; left: 21%; top: 78%;
+  transform: translate(-50%, -50%) rotate(-9deg);
+  border: 3px solid var(--brown);
+  color: var(--brown);
+  border-radius: 8px;
+  padding: 8px 16px;
+  max-width: 34%;
+  text-align: center;
+  font-size: clamp(9px, 1.25vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  background: rgba(250,245,236,0.92);
+  box-shadow: 0 6px 24px rgba(60,38,12,0.22);
+  opacity: 0;
+}
+
+/* ---- Weather overlays (scene 7) ---- */
+.wx { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.wx-rain {
+  background-image: repeating-linear-gradient(102deg,
+    rgba(210,230,255,0) 0 9px,
+    rgba(210,230,255,0.55) 9px 11px,
+    rgba(210,230,255,0) 11px 22px);
+  background-size: 100% 220px;
+}
+.wx-snow {
+  background-image:
+    radial-gradient(2.5px 2.5px at 12% 18%, #fff 99%, transparent),
+    radial-gradient(2px 2px at 34% 62%, #fff 99%, transparent),
+    radial-gradient(3px 3px at 58% 28%, #fff 99%, transparent),
+    radial-gradient(2px 2px at 77% 74%, #fff 99%, transparent),
+    radial-gradient(2.5px 2.5px at 91% 40%, #fff 99%, transparent);
+  background-size: 250px 230px;
+}
+.wx-heat { background: radial-gradient(70% 55% at 78% 12%, rgba(255,196,64,0.55), rgba(255,140,20,0.12) 55%, transparent 75%); }
+.wx-night { background: linear-gradient(180deg, rgba(12,20,48,0.72), rgba(12,20,48,0.42)); }
+
+/* ---- Controls ---- */
+.controls { display: flex; align-items: center; gap: 14px; }
+.btn {
+  appearance: none; border: 1px solid rgba(200,146,42,0.45);
+  background: rgba(200,146,42,0.10); color: var(--cream);
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+  flex: none;
+}
+.btn:hover { background: rgba(200,146,42,0.24); }
+.btn:active { transform: scale(0.94); }
+.btn:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+.btn svg { width: 18px; height: 18px; fill: var(--cream); }
+
+.track {
+  position: relative; flex: 1; height: 6px; border-radius: 99px;
+  background: rgba(250,245,236,0.14); cursor: pointer;
+}
+.track .fill { position: absolute; inset: 0 auto 0 0; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+.track .tick { position: absolute; top: -3px; width: 1px; height: 12px; background: rgba(250,245,236,0.35); }
+.time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); flex: none; letter-spacing: 0.04em; }
+
+/* ---- Chapter filmstrip ---- */
+.strip {
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+  border-top: 1px dashed rgba(250,245,236,0.16);
+  border-bottom: 1px dashed rgba(250,245,236,0.16);
+  padding: 10px 0;
+}
+.chap {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  color: var(--muted); text-align: left; padding: 8px 10px; border-radius: 8px;
+  font-size: 11px; line-height: 1.3; letter-spacing: 0.04em;
+  border-left: 2px solid rgba(250,245,236,0.16);
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+.chap span { display: block; font-size: 10px; letter-spacing: 0.22em; color: rgba(250,245,236,0.35); margin-bottom: 3px; }
+.chap:hover { color: var(--cream); background: rgba(250,245,236,0.05); }
+.chap[aria-current="true"] { color: var(--gold-light); border-left-color: var(--gold); }
+.chap:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+
+.note { font-size: 12px; color: rgba(250,245,236,0.42); line-height: 1.6; }
+.note b { color: var(--muted); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .strip { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* =============================================
+   KEYFRAMES
+   ============================================= */
+@keyframes capIn   { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes capSwap { 0% { opacity: 0; transform: translate(-50%, 14px); } 12%,100% { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes capOut  { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -12px); } }
+@keyframes fadeUp  { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes walkAcross { from { transform: translate(-260px, 0); } to { transform: translate(880px, 0); } }
+@keyframes walkOn     { from { transform: translate(-240px, 0); } to { transform: translate(300px, 0); } }
+@keyframes bob        { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes swingA     { 0%,100% { transform: rotate(24deg); } 50% { transform: rotate(-24deg); } }
+@keyframes swingB     { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
+@keyframes armA       { 0%,100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
+@keyframes tailWag    { 0%,100% { transform: rotate(-26deg); } 50% { transform: rotate(26deg); } }
+@keyframes tailDroop  { from { transform: rotate(0deg); } to { transform: rotate(126deg); } }
+@keyframes earDroop   { from { transform: rotate(0deg); } to { transform: rotate(34deg); } }
+@keyframes headDown   { from { transform: translateY(0); } to { transform: translateY(16px); } }
+
+@keyframes tear       { 0% { opacity: 0; transform: translateY(0) scale(0.4); } 15% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(84px) scale(0.8); } }
+@keyframes dustFall   { 0% { opacity: 0; transform: translateY(-6px); } 20% { opacity: 0.75; } 100% { opacity: 0; transform: translateY(120px); } }
+@keyframes crawl      { 0% { transform: translate(0,0); } 50% { transform: translate(64px, -20px); } 100% { transform: translate(128px, 4px); } }
+@keyframes wiggle     { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes plankDrop  { 0%,55% { transform: translate(0,0) rotate(0); } 78% { transform: translate(-22px, 74px) rotate(-16deg); } 100% { transform: translate(-34px, 90px) rotate(-7deg); } }
+@keyframes shudder    { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+
+@keyframes popIn      { 0% { opacity: 0; transform: translate(-50%,-50%) rotate(-9deg) scale(2.1); } 60% { opacity: 1; transform: translate(-50%,-50%) rotate(-9deg) scale(0.94); } 100% { opacity: 1; transform: translate(-50%,-50%) rotate(-9deg) scale(1); } }
+@keyframes sheetLift  { 0% { transform: translate(0,0) rotate(0); } 100% { transform: translate(-286px, 118px) rotate(-5deg); } }
+@keyframes shine      { 0% { opacity: 0; transform: translateX(-380px) skewX(-18deg); } 15%,70% { opacity: 0.55; } 100% { opacity: 0; transform: translateX(430px) skewX(-18deg); } }
+
+@keyframes flyIn      { 0% { opacity: 0; transform: translate(var(--dx,-420px), var(--dy,-260px)) rotate(var(--dr,-40deg)); } 55% { opacity: 1; } 100% { opacity: 1; transform: translate(0,0) rotate(0); } }
+@keyframes hammer     { 0%,100% { transform: rotate(-52deg); } 45% { transform: rotate(6deg); } 60% { transform: rotate(0deg); } }
+@keyframes tap        { 0%,55% { opacity: 0; transform: scale(0.4); } 62% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes chip       { 0% { opacity: 0; transform: translate(0,0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--cx,40px), 90px); } }
+
+@keyframes leapIn     { 0% { transform: translate(300px, 0); } 45% { transform: translate(90px, -74px); } 70% { transform: translate(10px, 0); } 82% { transform: translate(0,-14px); } 100% { transform: translate(0,0); } }
+@keyframes heart      { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-190px) scale(1.1); } }
+
+@keyframes spin       { to { transform: rotate(360deg); } }
+@keyframes drift      { from { transform: translateY(-220px); } to { transform: translateY(220px); } }
+@keyframes snowDrift  { from { transform: translate(0,-300px); } to { transform: translate(24px, 300px); } }
+@keyframes bounceOff  { 0% { opacity: 0; transform: translate(-230px, 0); } 12% { opacity: 1; } 46% { transform: translate(0,0); } 54% { transform: translate(6px,0); } 100% { opacity: 0; transform: translate(-300px, -120px) rotate(220deg); } }
+@keyframes spark      { 0%,44% { opacity: 0; transform: scale(0.3); } 52% { opacity: 1; transform: scale(1.25); } 70%,100% { opacity: 0; transform: scale(1.7); } }
+@keyframes sway       { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes glow       { 0%,100% { opacity: 0.35; } 50% { opacity: 0.85; } }
+
+/* =============================================
+   SCENE 1 — Title
+   ============================================= */
+.s1.is-active .card .eyebrow { animation: fadeUp 900ms 200ms ease both; }
+.s1.is-active .card .rule    { animation: fadeIn 900ms 600ms ease both; }
+.s1.is-active .card .big     { animation: fadeUp 1100ms 700ms ease both; }
+.s1.is-active .card .sub     { animation: fadeUp 900ms 1400ms ease both; }
+.s1.is-active .grain-a       { animation: sway 9s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* =============================================
+   SCENE 2 — The walk home
+   ============================================= */
+.s2.is-active .walkers  { animation: walkAcross 7s linear both; }
+.s2.is-active .man-bob,
+.s2.is-active .dog-bob  { animation: bob 620ms ease-in-out infinite; }
+.s2.is-active .dog-bob  { animation-delay: 120ms; }
+.legA, .legB, .armA, .armB, .tail, .ear, .dog-legA, .dog-legB {
+  transform-box: fill-box;
+}
+.legA { transform-origin: 50% 4%; } .legB { transform-origin: 50% 4%; }
+.armA { transform-origin: 50% 6%; } .armB { transform-origin: 50% 6%; }
+.dog-legA, .dog-legB { transform-origin: 50% 6%; }
+.tail { transform-origin: 4% 92%; }
+.ear  { transform-origin: 62% 10%; }
+.s2.is-active .legA, .s2.is-active .dog-legA { animation: swingA 620ms ease-in-out infinite; }
+.s2.is-active .legB, .s2.is-active .dog-legB { animation: swingB 620ms ease-in-out infinite; }
+.s2.is-active .armA { animation: armA 620ms ease-in-out infinite; }
+.s2.is-active .armB { animation: swingA 620ms ease-in-out infinite; }
+.s2.is-active .tail { animation: tailWag 400ms ease-in-out infinite; }
+.s2.is-active .sun-set { animation: fadeIn 3s ease both; }
+
+/* =============================================
+   SCENE 3 — Termite damage
+   ============================================= */
+.s3.is-active .walk-in { animation: walkOn 2.6s linear both; }
+.s3.is-active .legA, .s3.is-active .dog-legA { animation: swingA 620ms ease-in-out 4; }
+.s3.is-active .legB, .s3.is-active .dog-legB { animation: swingB 620ms ease-in-out 4; }
+.s3.is-active .armA { animation: armA 620ms ease-in-out 4; }
+.s3.is-active .tail { animation: tailWag 400ms ease-in-out 4, tailDroop 900ms 3.1s ease both; }
+.s3.is-active .ear  { animation: earDroop 900ms 3.1s ease both; }
+.s3.is-active .dog-head { animation: headDown 900ms 3.2s ease both; transform-box: fill-box; }
+.s3.is-active .tear { animation: tear 2.4s 4.2s ease-in infinite; transform-box: fill-box; }
+.s3.is-active .wreck { animation: shudder 260ms 3s ease-in-out 6; transform-box: fill-box; }
+.s3.is-active .plank-loose { animation: plankDrop 2.4s 3s ease-in both; transform-box: fill-box; transform-origin: 50% 0%; }
+.s3.is-active .dust { animation: dustFall 2.6s linear infinite; transform-box: fill-box; }
+.s3.is-active .dust-2 { animation-delay: 0.7s; }
+.s3.is-active .dust-3 { animation-delay: 1.4s; }
+.s3.is-active .dust-4 { animation-delay: 2.0s; }
+.s3.is-active .termite { animation: crawl 5s linear infinite; }
+.s3.is-active .termite-2 { animation-delay: 1.3s; }
+.s3.is-active .termite-3 { animation-delay: 2.6s; }
+.s3.is-active .termite .seg { animation: wiggle 320ms ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* =============================================
+   SCENE 4 — The Umeka shop
+   ============================================= */
+.s4.is-active .shopper  { animation: walkOn 2.4s linear both; }
+.s4.is-active .legA { animation: swingA 620ms ease-in-out 4; }
+.s4.is-active .legB { animation: swingB 620ms ease-in-out 4; }
+.s4.is-active .sheet-buy { animation: sheetLift 1.6s 3.1s ease-in-out both; transform-box: fill-box; }
+.s4.is-active .shine { animation: shine 2.2s 3.4s ease-in-out both; transform-box: fill-box; }
+.s4.is-active .stamp { animation: popIn 700ms 4.9s cubic-bezier(0.2,1.5,0.4,1) both; }
+.s4.is-active .awning-l { animation: nudge 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+@keyframes nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* =============================================
+   SCENE 5 — The build
+   ============================================= */
+.s5 .panel { opacity: 0; transform-box: fill-box; }
+.s5.is-active .panel { animation: flyIn 900ms ease-out both; }
+.s5.is-active .p1 { --dx:-520px; --dy:-120px; --dr:-45deg; animation-delay: 0.5s; }
+.s5.is-active .p2 { --dx: 520px; --dy:-160px; --dr: 40deg; animation-delay: 1.3s; }
+.s5.is-active .p3 { --dx:-420px; --dy: 300px; --dr: 30deg; animation-delay: 2.1s; }
+.s5.is-active .p4 { --dx: 460px; --dy: 320px; --dr:-35deg; animation-delay: 2.9s; }
+.s5.is-active .p5 { --dx: 0px;   --dy:-420px; --dr: 12deg; animation-delay: 3.7s; }
+.s5.is-active .p6 { --dx:-120px; --dy:-380px; --dr:-16deg; animation-delay: 4.5s; }
+.s5.is-active .builder { animation: fadeIn 600ms 4.9s ease both; }
+.s5.is-active .hammer { animation: hammer 700ms 5.2s ease-in-out 5 both; transform-box: fill-box; transform-origin: 12% 88%; }
+.s5.is-active .tap { animation: tap 700ms 5.2s ease-out 5 both; transform-box: fill-box; transform-origin: 50% 50%; }
+.s5.is-active .chip { animation: chip 900ms 5.4s ease-out 4 both; transform-box: fill-box; }
+.s5.is-active .chip-2 { --cx:-44px; animation-delay: 5.7s; }
+.s5.is-active .chip-3 { --cx: 62px; animation-delay: 6.1s; }
+
+/* =============================================
+   SCENE 6 — The reveal
+   ============================================= */
+.s6.is-active .dog-leap { animation: leapIn 1.8s 1.2s cubic-bezier(0.3,0.8,0.4,1) both; }
+.s6.is-active .tail { animation: tailWag 280ms 3s ease-in-out infinite; }
+.s6.is-active .heart { animation: heart 3s 3.2s ease-out infinite; transform-box: fill-box; }
+.s6.is-active .heart-2 { animation-delay: 3.9s; }
+.s6.is-active .heart-3 { animation-delay: 4.6s; }
+.s6.is-active .nameplate { animation: popIn2 700ms 2.6s cubic-bezier(0.2,1.5,0.4,1) both; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes popIn2 { 0% { opacity: 0; transform: scale(1.9); } 60% { opacity: 1; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
+
+/* =============================================
+   SCENE 7 — Seasons pass
+   ============================================= */
+.s7.is-active .wx-heat  { animation: wxHeat 14s linear both; }
+.s7.is-active .wx-rain  { animation: wxRain 14s linear both, drift 900ms linear infinite; }
+.s7.is-active .wx-snow  { animation: wxSnow 14s linear both, snowDrift 6s linear infinite; }
+.s7.is-active .wx-night { animation: wxNight 14s linear both; }
+@keyframes wxHeat  { 0%,4% { opacity: 0; } 10%,22% { opacity: 1; } 30%,100% { opacity: 0; } }
+@keyframes wxRain  { 0%,30% { opacity: 0; } 36%,52% { opacity: 0.85; } 60%,100% { opacity: 0; } }
+@keyframes wxSnow  { 0%,58% { opacity: 0; } 64%,78% { opacity: 0.95; } 86%,100% { opacity: 0; } }
+@keyframes wxNight { 0%,32% { opacity: 0; } 40%,80% { opacity: 0.75; } 90%,100% { opacity: 0; } }
+.s7.is-active .suncycle { animation: sunCycle 14s linear both; }
+@keyframes sunCycle { 0%,26% { opacity: 1; } 34%,86% { opacity: 0; } 96%,100% { opacity: 1; } }
+.s7.is-active .clouds { animation: cloudCycle 14s linear both; }
+@keyframes cloudCycle { 0%,26% { opacity: 0; } 34%,84% { opacity: 0.85; } 94%,100% { opacity: 0; } }
+.s7.is-active .sun-rays { animation: spin 26s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.s7.is-active .puddle   { animation: puddle 14s linear both; transform-box: fill-box; }
+@keyframes puddle { 0%,34% { opacity: 0; transform: scaleX(0.2); } 48%,58% { opacity: 0.7; transform: scaleX(1); } 72%,100% { opacity: 0; transform: scaleX(1.1); } }
+.s7.is-active .snowcap  { animation: snowcap 14s linear both; transform-box: fill-box; }
+@keyframes snowcap { 0%,60% { opacity: 0; } 68%,80% { opacity: 1; } 90%,100% { opacity: 0; } }
+.s7.is-active .bug { animation: bounceOff 4.6s 1.4s ease-in-out infinite; }
+.s7.is-active .bug .seg { animation: wiggle 320ms ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.s7.is-active .spark { animation: spark 4.6s 1.4s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.s7.is-active .yearcard { animation: yearCard 3.4s ease both; }
+@keyframes yearCard { 0% { opacity: 0; transform: scale(1.06); } 14%,62% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+
+/* =============================================
+   SCENE 8 — End card
+   ============================================= */
+.s8.is-active .card .wordmark { animation: fadeUp 900ms 200ms ease both; }
+.s8.is-active .card .big     { animation: fadeUp 1000ms 700ms ease both; }
+.s8.is-active .card .rule    { animation: fadeIn 900ms 1300ms ease both; }
+.s8.is-active .card .sub     { animation: fadeUp 900ms 1500ms ease both; }
+.s8.is-active .card .eyebrow { animation: fadeUp 900ms 2000ms ease both; }
+.s8.is-active .end-kennel    { animation: fadeUp 1200ms 200ms ease both; }
+.s8.is-active .halo          { animation: glow 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<main class="film">
+  <div class="film-head">
+    <h1 class="film-title">A Kennel Built to Last</h1>
+    <p class="film-meta">Umeka&nbsp;·&nbsp;Animated short&nbsp;·&nbsp;61 sec</p>
+  </div>
+
+  <div class="stage" id="stage">
+
+    <!-- ============ SCENE 1 — TITLE ============ -->
+    <section class="scene s1" aria-label="Title">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="Wood grain title background">
+        <defs>
+          <linearGradient id="woodbg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3A2611"/><stop offset="1" stop-color="#1A1208"/>
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="900" fill="url(#woodbg)"/>
+        <g class="grain-a" opacity="0.35" fill="none" stroke="#6B3F1A" stroke-width="3">
+          <path d="M-40 170 C 300 120, 700 220, 1100 150 S 1560 190, 1660 140"/>
+          <path d="M-40 300 C 340 250, 660 350, 1040 280 S 1520 320, 1660 270"/>
+          <path d="M-40 620 C 320 570, 700 670, 1080 600 S 1540 640, 1660 590"/>
+          <path d="M-40 760 C 360 710, 720 810, 1120 740 S 1560 780, 1660 730"/>
+        </g>
+        <g opacity="0.5" fill="none" stroke="#C8922A" stroke-width="2">
+          <path d="M120 120 h1360 v660 h-1360 z" stroke-dasharray="14 12" opacity="0.35"/>
+        </g>
+      </svg>
+      <div class="card">
+        <p class="eyebrow">Umeka presents</p>
+        <p class="big">A Kennel Built to Last</p>
+        <div class="rule"></div>
+        <p class="sub">A short story about termites, weather, and one very good dog</p>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 2 — THE WALK HOME ============ -->
+    <section class="scene s2" aria-label="Walking home at sunset">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="A man and his dog walk home at sunset">
+        <defs>
+          <linearGradient id="dusk2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3A2E5E"/><stop offset="0.5" stop-color="#B4653F"/>
+            <stop offset="1" stop-color="#F2C377"/>
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="900" fill="url(#dusk2)"/>
+        <circle class="sun-set" cx="1250" cy="440" r="96" fill="#FFD98A" opacity="0.95"/>
+        <!-- distant town -->
+        <g fill="#5C3A26" opacity="0.55">
+          <path d="M0 640 h150 v-90 h90 v90 h120 v-140 l70-50 70 50 v140 h130 v-70 h80 v70 h200 v-110 h100 v110 h180 v-60 h90 v60 h320 v120 H0 z"/>
+        </g>
+        <!-- trees -->
+        <g fill="#2F4630">
+          <ellipse cx="230" cy="590" rx="70" ry="86"/><rect x="220" y="580" width="20" height="110"/>
+          <ellipse cx="1430" cy="600" rx="58" ry="72"/><rect x="1422" y="595" width="17" height="95"/>
+        </g>
+        <!-- road -->
+        <rect y="690" width="1600" height="210" fill="#3B2C1E"/>
+        <rect y="690" width="1600" height="14" fill="#4E3A28"/>
+        <g fill="#C8922A" opacity="0.5">
+          <rect x="60" y="790" width="90" height="9" rx="4"/><rect x="290" y="790" width="90" height="9" rx="4"/>
+          <rect x="520" y="790" width="90" height="9" rx="4"/><rect x="750" y="790" width="90" height="9" rx="4"/>
+          <rect x="980" y="790" width="90" height="9" rx="4"/><rect x="1210" y="790" width="90" height="9" rx="4"/>
+        </g>
+
+        <!-- man + dog -->
+        <g class="walkers">
+          <g transform="translate(420,700)">
+            <g class="man-bob">
+              <g class="legA"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#2B3A4A"/></g>
+              <g class="legB"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#22303E"/></g>
+              <rect x="-30" y="-104" width="60" height="106" rx="20" fill="#3D5A3E"/>
+              <g class="armA"><rect x="-8" y="-96" width="16" height="76" rx="8" fill="#355036"/></g>
+              <circle cx="2" cy="-132" r="30" fill="#D9A574"/>
+              <path d="M-30 -134 a30 30 0 0 1 60 0 q-30 -15 -60 0 z" fill="#241A0F"/>
+              <path d="M-26 -128 q-10 8 -2 18" stroke="#241A0F" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path d="M14 -18 q42 22 74 34" stroke="#C8922A" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </g>
+          </g>
+          <g transform="translate(560,760)">
+            <g class="dog-bob">
+              <g class="tail"><path d="M-46 -34 q-30 -22 -14 -52 q10 22 26 40 z" fill="#8B5E34"/></g>
+              <ellipse cx="0" cy="-38" rx="52" ry="32" fill="#8B5E34"/>
+              <g class="dog-legA"><rect x="-34" y="-14" width="16" height="52" rx="8" fill="#7A5029"/></g>
+              <g class="dog-legB"><rect x="18" y="-14" width="16" height="52" rx="8" fill="#7A5029"/></g>
+              <g class="dog-head">
+                <circle cx="52" cy="-62" r="27" fill="#8B5E34"/>
+                <ellipse cx="76" cy="-52" rx="20" ry="14" fill="#A5713F"/>
+                <circle cx="90" cy="-56" r="6" fill="#241A0F"/>
+                <circle cx="58" cy="-70" r="4.5" fill="#241A0F"/>
+                <g class="ear"><path d="M34 -84 q-6 -30 18 -34 q-2 22 4 34 z" fill="#6E4526"/></g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <p class="cap">After a long day, Ravi and Bruno head home.</p>
+    </section>
+
+    <!-- ============ SCENE 3 — TERMITE DAMAGE ============ -->
+    <section class="scene s3" aria-label="The old kennel has been eaten by termites">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="A ruined dog kennel eaten by termites, with a sad dog">
+        <defs>
+          <linearGradient id="daysky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8FBBD9"/><stop offset="1" stop-color="#D9E6EC"/>
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="900" fill="url(#daysky)"/>
+        <!-- house wall -->
+        <rect x="0" y="120" width="1600" height="520" fill="#EBDFC8"/>
+        <rect x="0" y="120" width="1600" height="26" fill="#C9B894"/>
+        <rect x="1080" y="230" width="230" height="180" rx="8" fill="#9FC0D2" stroke="#B49A6E" stroke-width="10"/>
+        <rect x="1190" y="230" width="10" height="180" fill="#B49A6E"/>
+        <!-- ground -->
+        <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
+        <rect y="640" width="1600" height="16" fill="#67854B"/>
+
+        <!-- wrecked kennel -->
+        <g transform="translate(940,640)"><g class="wreck">
+          <g class="plank-loose"><rect x="-150" y="-92" width="118" height="20" rx="4" fill="#8A6B47"/></g>
+          <path d="M-170 0 L-170 -110 L0 -196 L170 -110 L170 0 Z" fill="#9A7B55"/>
+          <path d="M-190 -104 L0 -212 L190 -104 L170 -86 L0 -186 L-170 -86 Z" fill="#7A5B39"/>
+          <!-- chewed-away lower edges -->
+          <path d="M-170 0 q16 -26 32 -4 q14 -26 30 -4 q16 -22 30 -2 l0 10 h-92 z" fill="#EBDFC8"/>
+          <path d="M78 0 q16 -24 32 -2 q14 -24 30 -2 q16 -20 30 0 l0 4 h-92 z" fill="#EBDFC8"/>
+          <!-- sawdust pile at the base -->
+          <path d="M-176 0 q34 -30 76 -2 q-38 8 -76 2 z" fill="#D9C39A"/>
+          <path d="M96 0 q32 -26 72 -2 q-36 8 -72 2 z" fill="#D9C39A"/>
+          <path d="M-62 0 L-62 -96 q62 -46 124 0 L62 0 Z" fill="#4A3520"/>
+          <!-- holes + rot -->
+          <g fill="#3D2C1A" opacity="0.85">
+            <ellipse cx="-118" cy="-58" rx="22" ry="15"/><ellipse cx="-84" cy="-16" rx="14" ry="10"/>
+            <ellipse cx="118" cy="-70" rx="26" ry="17"/><ellipse cx="96" cy="-26" rx="12" ry="9"/>
+            <ellipse cx="-140" cy="-90" rx="12" ry="9"/><ellipse cx="140" cy="-40" rx="16" ry="11"/>
+            <ellipse cx="20" cy="-150" rx="18" ry="11"/>
+          </g>
+          <g stroke="#6B4A2A" stroke-width="4" opacity="0.7" fill="none">
+            <path d="M-150 -30 q30 -18 58 -4"/><path d="M100 -92 q26 14 46 4"/><path d="M-40 -170 q30 12 58 -2"/>
+          </g>
+          <!-- falling dust -->
+          <g fill="#C9B894">
+            <circle class="dust" cx="-110" cy="-40" r="4"/>
+            <circle class="dust dust-2" cx="122" cy="-58" r="3.5"/>
+            <circle class="dust dust-3" cx="-84" cy="-8" r="3"/>
+            <circle class="dust dust-4" cx="30" cy="-142" r="3.5"/>
+          </g>
+          <!-- termites -->
+          <g transform="translate(-150,-20) scale(1.8)"><g class="termite">
+            <g fill="#B98A5A"><ellipse class="seg" cx="0" cy="0" rx="9" ry="6"/><ellipse cx="-11" cy="0" rx="6" ry="5"/><circle cx="8" cy="0" r="4.5" fill="#8C6134"/></g>
+            <g stroke="#8C6134" stroke-width="2"><path d="M-4 -5 l-4 -6"/><path d="M2 -5 l3 -7"/><path d="M-4 5 l-4 6"/><path d="M2 5 l3 7"/></g>
+          </g></g>
+          <g transform="translate(-164,-98) scale(1.6)"><g class="termite termite-2">
+            <g fill="#B98A5A"><ellipse class="seg" cx="0" cy="0" rx="8" ry="5.5"/><ellipse cx="-10" cy="0" rx="5.5" ry="4.5"/><circle cx="7" cy="0" r="4" fill="#8C6134"/></g>
+          </g></g>
+          <g transform="translate(-146,-146) scale(1.5)"><g class="termite termite-3">
+            <g fill="#B98A5A"><ellipse class="seg" cx="0" cy="0" rx="7.5" ry="5"/><ellipse cx="-9" cy="0" rx="5" ry="4"/><circle cx="6" cy="0" r="3.6" fill="#8C6134"/></g>
+          </g></g>
+        </g></g>
+
+        <!-- man + sad dog -->
+        <g class="walk-in">
+          <g transform="translate(300,700)">
+            <g class="legA"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#2B3A4A"/></g>
+            <g class="legB"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#22303E"/></g>
+            <rect x="-30" y="-104" width="60" height="106" rx="20" fill="#3D5A3E"/>
+            <g class="armA"><rect x="-8" y="-96" width="16" height="76" rx="8" fill="#355036"/></g>
+            <circle cx="2" cy="-132" r="30" fill="#D9A574"/>
+            <path d="M-30 -134 a30 30 0 0 1 60 0 q-30 -15 -60 0 z" fill="#241A0F"/>
+            <path d="M-10 -116 q12 -11 24 0" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(470,762)">
+            <g class="tail"><path d="M-46 -34 q-30 -22 -14 -52 q10 22 26 40 z" fill="#8B5E34"/></g>
+            <ellipse cx="0" cy="-38" rx="52" ry="32" fill="#8B5E34"/>
+            <g class="dog-legA"><rect x="-34" y="-14" width="16" height="52" rx="8" fill="#7A5029"/></g>
+            <g class="dog-legB"><rect x="18" y="-14" width="16" height="52" rx="8" fill="#7A5029"/></g>
+            <g class="dog-head">
+              <circle cx="52" cy="-62" r="27" fill="#8B5E34"/>
+              <ellipse cx="76" cy="-52" rx="20" ry="14" fill="#A5713F"/>
+              <circle cx="90" cy="-56" r="6" fill="#241A0F"/>
+              <circle cx="58" cy="-70" r="4.5" fill="#241A0F"/>
+              <path d="M46 -40 q12 8 24 0" stroke="#241A0F" stroke-width="3.5" fill="none" stroke-linecap="round" transform="rotate(180 58 -40)"/>
+              <g class="ear"><path d="M34 -84 q-6 -30 18 -34 q-2 22 4 34 z" fill="#6E4526"/></g>
+              <ellipse class="tear" cx="64" cy="-58" rx="5" ry="7" fill="#6FA8CF"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <p class="cap">Bruno's old kennel had been hollowed out by termites.</p>
+    </section>
+
+    <!-- ============ SCENE 4 — THE UMEKA SHOP ============ -->
+    <section class="scene s4" aria-label="Buying Umeka plywood">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="The owner buys a sheet of Umeka plywood from the dealer">
+        <rect width="1600" height="900" fill="#E4D8C0"/>
+        <rect y="700" width="1600" height="200" fill="#9C8E76"/>
+        <rect y="700" width="1600" height="12" fill="#8A7C66"/>
+        <!-- storefront -->
+        <rect x="120" y="120" width="1360" height="580" fill="#F5EDDD"/>
+        <rect x="120" y="120" width="1360" height="90" fill="#6B3F1A"/>
+        <text x="800" y="182" text-anchor="middle" font-family="Georgia, serif" font-size="56" fill="#E8B84B" letter-spacing="10">UMEKA</text>
+        <text x="800" y="238" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#6B3F1A" letter-spacing="6">PLYWOOD · BLOCK BOARD · FLUSH DOORS</text>
+        <!-- awning -->
+        <g class="awning-l">
+          <path d="M120 260 h1360 v56 l-60 34 H180 l-60 -34 z" fill="#C8922A"/>
+          <g fill="#FAF5EC">
+            <path d="M180 260 h100 v90 h-100 z" opacity="0.5"/><path d="M380 260 h100 v90 h-100 z" opacity="0.5"/>
+            <path d="M580 260 h100 v90 h-100 z" opacity="0.5"/><path d="M780 260 h100 v90 h-100 z" opacity="0.5"/>
+            <path d="M980 260 h100 v90 h-100 z" opacity="0.5"/><path d="M1180 260 h100 v90 h-100 z" opacity="0.5"/>
+          </g>
+        </g>
+        <!-- stacked sheets -->
+        <g>
+          <rect x="1120" y="620" width="380" height="26" rx="4" fill="#B98A5A"/>
+          <rect x="1120" y="586" width="380" height="26" rx="4" fill="#C69A6A"/>
+          <rect x="1120" y="552" width="380" height="26" rx="4" fill="#B98A5A"/>
+          <rect x="1120" y="518" width="380" height="26" rx="4" fill="#C69A6A"/>
+        </g>
+        <!-- dealer -->
+        <g transform="translate(1030,700)">
+          <rect x="-24" y="-6" width="20" height="80" rx="10" fill="#4A3520"/>
+          <rect x="6" y="-6" width="20" height="80" rx="10" fill="#3D2C1A"/>
+          <rect x="-28" y="-100" width="56" height="102" rx="19" fill="#8B5E34"/>
+          <rect x="24" y="-92" width="15" height="70" rx="7" fill="#7A5029" transform="rotate(-22 30 -88)"/>
+          <circle cx="0" cy="-122" r="26" fill="#D9A574"/>
+          <path d="M-26 -124 a26 26 0 0 1 52 0 q-26 -13 -52 0 z" fill="#3B2A18"/>
+          <path d="M-12 -114 q12 8 24 0" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- the sheet being bought -->
+        <defs>
+          <clipPath id="sheetClip"><rect x="-190" y="-70" width="380" height="150" rx="8"/></clipPath>
+        </defs>
+        <g class="sheet-buy">
+          <g transform="translate(1160,486)">
+            <rect x="-190" y="-70" width="380" height="150" rx="8" fill="#D2A46E" stroke="#8C6134" stroke-width="6"/>
+            <g stroke="#B8895A" stroke-width="4" opacity="0.7">
+              <path d="M-190 -34 h380"/><path d="M-190 4 h380"/><path d="M-190 42 h380"/>
+            </g>
+            <rect x="-190" y="-70" width="380" height="18" fill="#E4BE8A"/>
+            <circle cx="0" cy="6" r="44" fill="#6B3F1A"/>
+            <text x="0" y="16" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#E8B84B" letter-spacing="2">UMEKA</text>
+            <g clip-path="url(#sheetClip)"><g class="shine"><rect x="-260" y="-90" width="70" height="190" fill="#FFF6E0"/></g></g>
+          </g>
+        </g>
+        <!-- buyer -->
+        <g class="shopper">
+          <g transform="translate(360,700)">
+            <g class="legA"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#2B3A4A"/></g>
+            <g class="legB"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#22303E"/></g>
+            <rect x="-30" y="-104" width="60" height="106" rx="20" fill="#3D5A3E"/>
+            <rect x="16" y="-96" width="16" height="76" rx="8" fill="#355036" transform="rotate(-38 24 -90)"/>
+            <circle cx="2" cy="-132" r="30" fill="#D9A574"/>
+            <path d="M-30 -134 a30 30 0 0 1 60 0 q-30 -15 -60 0 z" fill="#241A0F"/>
+            <path d="M-10 -120 q12 -10 24 0" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+      <div class="stamp">Umeka BWP · Termite &amp; Borer Proof</div>
+      <p class="cap">So Ravi went out and bought one sheet of Umeka plywood.</p>
+    </section>
+
+    <!-- ============ SCENE 5 — THE BUILD ============ -->
+    <section class="scene s5" aria-label="Building the new kennel">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="Umeka plywood panels assembling into a new kennel">
+        <rect width="1600" height="900" fill="#DCE7EC"/>
+        <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
+        <rect y="640" width="1600" height="16" fill="#67854B"/>
+        <g opacity="0.25" fill="#FFFFFF">
+          <ellipse cx="300" cy="180" rx="120" ry="46"/><ellipse cx="1280" cy="140" rx="150" ry="52"/>
+        </g>
+
+        <g transform="translate(880,640)">
+          <!-- assembled kennel from Umeka panels -->
+          <g class="panel p1"><rect x="-190" y="-200" width="380" height="200" rx="8" fill="#C69A6A" stroke="#8C6134" stroke-width="6"/></g>
+          <g class="panel p2"><path d="M-196 -198 L0 -308 L196 -198 Z" fill="#D2A46E" stroke="#8C6134" stroke-width="6" stroke-linejoin="round"/></g>
+          <g class="panel p3"><rect x="-186" y="-196" width="58" height="192" rx="4" fill="#BE8F5F"/></g>
+          <g class="panel p4"><rect x="128" y="-196" width="58" height="192" rx="4" fill="#BE8F5F"/></g>
+          <g class="panel p5"><path d="M-214 -196 L0 -320 L214 -196 L190 -172 L0 -278 L-190 -172 Z" fill="#8C6134"/></g>
+          <g class="panel p6"><path d="M-72 0 L-72 -110 q72 -56 144 0 L72 0 Z" fill="#4A3520"/></g>
+
+          <!-- hammer + taps -->
+          <g class="builder">
+            <g transform="translate(-330,0)">
+              <g class="legA"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#2B3A4A"/></g>
+              <g class="legB"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#22303E"/></g>
+              <rect x="-30" y="-104" width="60" height="106" rx="20" fill="#3D5A3E"/>
+              <circle cx="2" cy="-132" r="30" fill="#D9A574"/>
+              <path d="M-30 -134 a30 30 0 0 1 60 0 q-30 -15 -60 0 z" fill="#241A0F"/>
+              <path d="M-10 -120 q12 -10 24 0" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <g transform="translate(26,-72)"><g class="hammer">
+                <rect x="0" y="-6" width="94" height="13" rx="6" fill="#8C6134"/>
+                <rect x="88" y="-26" width="34" height="52" rx="6" fill="#5C6672"/>
+              </g></g>
+            </g>
+            <g transform="translate(-172,-104)"><g class="tap" stroke="#C8922A" stroke-width="6" fill="none" stroke-linecap="round">
+              <path d="M-22 -22 l-16 -16"/><path d="M22 -22 l16 -16"/><path d="M0 -30 v-22"/>
+            </g></g>
+            <g fill="#E4BE8A">
+              <circle class="chip" cx="-172" cy="-98" r="5"/>
+              <circle class="chip chip-2" cx="-172" cy="-98" r="4"/>
+              <circle class="chip chip-3" cx="-172" cy="-98" r="4.5"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <p class="cap">One weekend, one sheet, and a kennel worth keeping.</p>
+    </section>
+
+    <!-- ============ SCENE 6 — THE REVEAL ============ -->
+    <section class="scene s6" aria-label="The new kennel is ready">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="A happy dog in his new Umeka plywood kennel">
+        <defs>
+          <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#BFE0EE"/><stop offset="1" stop-color="#F3E7CE"/>
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="900" fill="url(#warm)"/>
+        <circle cx="250" cy="180" r="70" fill="#FFD98A"/>
+        <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
+        <rect y="640" width="1600" height="16" fill="#67854B"/>
+
+        <g transform="translate(800,640)">
+          <path d="M-196 -198 L0 -308 L196 -198 Z" fill="#D2A46E"/>
+          <path d="M-214 -196 L0 -320 L214 -196 L190 -172 L0 -278 L-190 -172 Z" fill="#8C6134"/>
+          <rect x="-190" y="-200" width="380" height="200" rx="8" fill="#C69A6A" stroke="#8C6134" stroke-width="6"/>
+          <g stroke="#B8895A" stroke-width="4" opacity="0.6">
+            <path d="M-190 -150 h380"/><path d="M-190 -100 h380"/><path d="M-190 -50 h380"/>
+          </g>
+          <path d="M-72 0 L-72 -110 q72 -56 144 0 L72 0 Z" fill="#4A3520"/>
+          <g class="nameplate">
+            <rect x="-92" y="-176" width="184" height="46" rx="8" fill="#6B3F1A"/>
+            <text x="0" y="-144" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#E8B84B" letter-spacing="8">BRUNO</text>
+          </g>
+          <text x="-140" y="-38" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#6B3F1A" letter-spacing="3" opacity="0.8">UMEKA PLY</text>
+        </g>
+
+        <!-- happy dog -->
+        <g transform="translate(700,772)"><g class="dog-leap">
+          <g class="tail"><path d="M-46 -34 q-30 -22 -14 -52 q10 22 26 40 z" fill="#8B5E34"/></g>
+          <ellipse cx="0" cy="-38" rx="52" ry="32" fill="#8B5E34"/>
+          <rect x="-34" y="-14" width="16" height="52" rx="8" fill="#7A5029"/>
+          <rect x="18" y="-14" width="16" height="52" rx="8" fill="#7A5029"/>
+          <circle cx="52" cy="-62" r="27" fill="#8B5E34"/>
+          <ellipse cx="76" cy="-52" rx="20" ry="14" fill="#A5713F"/>
+          <circle cx="90" cy="-56" r="6" fill="#241A0F"/>
+          <circle cx="58" cy="-70" r="4.5" fill="#241A0F"/>
+          <path d="M62 -44 q10 10 22 2" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M34 -84 q-6 -30 18 -34 q-2 22 4 34 z" fill="#6E4526"/>
+        </g></g>
+
+        <!-- man -->
+        <g transform="translate(1250,760)">
+          <rect x="-11" y="-4" width="22" height="86" rx="11" fill="#2B3A4A"/>
+          <rect x="-11" y="-4" width="22" height="86" rx="11" fill="#22303E" transform="translate(22,0)"/>
+          <rect x="-30" y="-104" width="60" height="106" rx="20" fill="#3D5A3E"/>
+          <rect x="-40" y="-100" width="16" height="72" rx="8" fill="#355036" transform="rotate(28 -32 -96)"/>
+          <circle cx="2" cy="-132" r="30" fill="#D9A574"/>
+          <path d="M-30 -134 a30 30 0 0 1 60 0 q-30 -15 -60 0 z" fill="#241A0F"/>
+          <path d="M-10 -120 q12 12 24 0" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <g fill="#D8636B">
+          <path class="heart"   d="M900 560 c0-22 34-22 34 2 c0 22-34 40-34 40 c0 0-34-18-34-40 c0-24 34-24 34-2 z"/>
+          <path class="heart heart-2" d="M1000 560 c0-22 34-22 34 2 c0 22-34 40-34 40 c0 0-34-18-34-40 c0-24 34-24 34-2 z" opacity="0.85"/>
+          <path class="heart heart-3" d="M820 560 c0-22 34-22 34 2 c0 22-34 40-34 40 c0 0-34-18-34-40 c0-24 34-24 34-2 z" opacity="0.7"/>
+        </g>
+      </svg>
+      <p class="cap">Bruno approved.</p>
+    </section>
+
+    <!-- ============ SCENE 7 — SEASONS PASS ============ -->
+    <section class="scene s7" aria-label="Five years of weather later">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="The kennel survives sun, rain, cold and termites over five years">
+        <defs>
+          <linearGradient id="seasonsky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9DC6DD"/><stop offset="1" stop-color="#E6EFDF"/>
+          </linearGradient>
+        </defs>
+        <rect width="1600" height="900" fill="url(#seasonsky)"/>
+        <g class="suncycle" transform="translate(270,190)"><g class="sun-rays">
+          <circle r="62" fill="#FFD98A"/>
+          <g stroke="#FFD98A" stroke-width="9" stroke-linecap="round" opacity="0.8">
+            <path d="M0 -96 v-34"/><path d="M0 96 v34"/><path d="M-96 0 h-34"/><path d="M96 0 h34"/>
+            <path d="M-70 -70 l-24 -24"/><path d="M70 70 l24 24"/><path d="M-70 70 l-24 24"/><path d="M70 -70 l24 -24"/>
+          </g>
+        </g></g>
+        <g class="clouds" fill="#6E7A88">
+          <ellipse cx="420" cy="170" rx="180" ry="56"/><ellipse cx="560" cy="200" rx="150" ry="48"/>
+          <ellipse cx="1120" cy="140" rx="210" ry="62"/><ellipse cx="1300" cy="180" rx="160" ry="50"/>
+          <ellipse cx="820" cy="120" rx="140" ry="44"/>
+        </g>
+        <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
+        <rect y="640" width="1600" height="16" fill="#67854B"/>
+        <ellipse class="puddle" cx="440" cy="800" rx="180" ry="26" fill="#6FA8CF" opacity="0.7"/>
+
+        <g transform="translate(880,640)">
+          <path d="M-196 -198 L0 -308 L196 -198 Z" fill="#D2A46E"/>
+          <path d="M-214 -196 L0 -320 L214 -196 L190 -172 L0 -278 L-190 -172 Z" fill="#8C6134"/>
+          <path class="snowcap" d="M-214 -196 L0 -320 L214 -196 L188 -196 L0 -300 L-188 -196 Z" fill="#FFFFFF"/>
+          <rect x="-190" y="-200" width="380" height="200" rx="8" fill="#C69A6A" stroke="#8C6134" stroke-width="6"/>
+          <g stroke="#B8895A" stroke-width="4" opacity="0.6">
+            <path d="M-190 -150 h380"/><path d="M-190 -100 h380"/><path d="M-190 -50 h380"/>
+          </g>
+          <path d="M-72 0 L-72 -110 q72 -56 144 0 L72 0 Z" fill="#4A3520"/>
+          <rect x="-92" y="-176" width="184" height="46" rx="8" fill="#6B3F1A"/>
+          <text x="0" y="-144" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#E8B84B" letter-spacing="8">BRUNO</text>
+
+          <!-- termite that bounces off -->
+          <g transform="translate(-230,-30)"><g class="bug">
+            <g fill="#B98A5A"><ellipse class="seg" cx="0" cy="0" rx="11" ry="7"/><ellipse cx="-13" cy="0" rx="7" ry="6"/><circle cx="10" cy="0" r="5.5" fill="#8C6134"/></g>
+            <g stroke="#8C6134" stroke-width="2.5"><path d="M-5 -6 l-5 -8"/><path d="M3 -6 l4 -9"/><path d="M-5 6 l-5 8"/><path d="M3 6 l4 9"/></g>
+          </g></g>
+          <g transform="translate(-192,-30)"><g class="spark" stroke="#C8922A" stroke-width="6" fill="none" stroke-linecap="round">
+            <path d="M-16 -18 l-14 -12"/><path d="M-20 0 h-20"/><path d="M-16 18 l-14 12"/>
+          </g></g>
+        </g>
+      </svg>
+      <div class="wx wx-heat"></div>
+      <div class="wx wx-night"></div>
+      <div class="wx wx-rain"></div>
+      <div class="wx wx-snow"></div>
+      <div class="card yearcard">
+        <p class="eyebrow">Five years later</p>
+        <p class="big">Same kennel.</p>
+      </div>
+      <p class="cap first">Five summers, five monsoons, five winters.</p>
+      <p class="cap late">Not a crack, not a warp, not a single termite through it.</p>
+    </section>
+
+    <!-- ============ SCENE 8 — END CARD ============ -->
+    <section class="scene s8" aria-label="Umeka end card">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="Umeka logo end card">
+        <defs>
+          <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#C8922A" stop-opacity="0.55"/>
+            <stop offset="0.55" stop-color="#C8922A" stop-opacity="0.14"/>
+            <stop offset="1" stop-color="#C8922A" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="1600" height="900" fill="#1A1208"/>
+        <ellipse class="halo" cx="800" cy="800" rx="520" ry="260" fill="url(#halo)"/>
+        <g transform="translate(800,868) scale(0.72)"><g class="end-kennel">
+          <path d="M-148 -152 L0 -234 L148 -152 Z" fill="#B8895A"/>
+          <path d="M-160 -150 L0 -244 L160 -150 L142 -132 L0 -212 L-142 -132 Z" fill="#8C6134"/>
+          <rect x="-142" y="-152" width="284" height="152" rx="8" fill="#C69A6A"/>
+          <path d="M-54 0 L-54 -84 q54 -42 108 0 L54 0 Z" fill="#4A3520"/>
+        </g></g>
+      </svg>
+      <div class="card end">
+        <p class="wordmark">UMEKA</p>
+        <p class="big">Termite&#8209;proof. Weather&#8209;proof. Worry&#8209;proof.</p>
+        <div class="rule"></div>
+        <p class="sub">Plywood · Block Board · Flush Doors</p>
+        <p class="eyebrow">Build it once. Build it with Umeka.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="playBtn" aria-label="Pause">
+      <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+    <button class="btn" id="replayBtn" aria-label="Replay from the start">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+    </button>
+    <div class="track" id="track" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="fill" id="fill"></div>
+    </div>
+    <p class="time" id="time">0:00 / 1:01</p>
+  </div>
+
+  <nav class="strip" id="strip" aria-label="Chapters"></nav>
+
+  <p class="note"><b>How to watch:</b> it plays on its own — space bar or the button pauses, the arrows on the timeline scrub, and each chapter below jumps straight to that scene. Everything you see is drawn and animated in the page itself, so it stays crisp at any size.</p>
+</main>
+
+<script>
+(function () {
+  var SCENES = [
+    { t: 4.5,  name: 'Title'    },
+    { t: 7.0,  name: 'Walk home' },
+    { t: 8.5,  name: 'Termites' },
+    { t: 7.0,  name: 'The shop' },
+    { t: 9.0,  name: 'The build' },
+    { t: 5.5,  name: 'Reveal'   },
+    { t: 14.0, name: 'Seasons'  },
+    { t: 6.0,  name: 'Umeka'    }
+  ];
+
+  var stage    = document.getElementById('stage');
+  var sceneEls = Array.prototype.slice.call(stage.querySelectorAll('.scene'));
+  var playBtn  = document.getElementById('playBtn');
+  var playIcon = document.getElementById('playIcon');
+  var replayBtn= document.getElementById('replayBtn');
+  var track    = document.getElementById('track');
+  var fill     = document.getElementById('fill');
+  var timeEl   = document.getElementById('time');
+  var strip    = document.getElementById('strip');
+
+  var starts = [];
+  var total  = 0;
+  SCENES.forEach(function (s) { starts.push(total); total += s.t; });
+
+  var PLAY_D  = 'M8 5v14l11-7z';
+  var PAUSE_D = 'M6 4h4v16H6zM14 4h4v16h-4z';
+
+  var elapsed = 0, current = -1, playing = false, last = 0, raf = null;
+
+  // Chapter rail
+  SCENES.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.className = 'chap';
+    b.type = 'button';
+    b.innerHTML = '<span>' + String(i + 1).padStart(2, '0') + '</span>' + s.name;
+    b.addEventListener('click', function () { seek(starts[i] + 0.001); play(); });
+    strip.appendChild(b);
+  });
+  var chapEls = Array.prototype.slice.call(strip.children);
+
+  // Timeline ticks
+  starts.slice(1).forEach(function (st) {
+    var t = document.createElement('div');
+    t.className = 'tick';
+    t.style.left = (st / total * 100) + '%';
+    track.appendChild(t);
+  });
+
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function sceneAt(t) {
+    for (var i = SCENES.length - 1; i >= 0; i--) { if (t >= starts[i]) return i; }
+    return 0;
+  }
+
+  function showScene(i) {
+    if (i === current) return;
+    current = i;
+    sceneEls.forEach(function (el, n) {
+      if (n === i) {
+        // Re-trigger the scene's keyframes from frame one.
+        el.classList.remove('is-active');
+        void el.offsetWidth;
+        el.classList.add('is-active');
+      } else {
+        el.classList.remove('is-active');
+      }
+    });
+    chapEls.forEach(function (el, n) { el.setAttribute('aria-current', n === i ? 'true' : 'false'); });
+  }
+
+  function render() {
+    var pct = Math.min(100, elapsed / total * 100);
+    fill.style.width = pct + '%';
+    track.setAttribute('aria-valuenow', Math.round(pct));
+    timeEl.textContent = fmt(elapsed) + ' / ' + fmt(total);
+  }
+
+  function tick(now) {
+    if (!playing) return;
+    var dt = (now - last) / 1000;
+    last = now;
+    elapsed += dt;
+    if (elapsed >= total) { elapsed = total; render(); pause(); return; }
+    showScene(sceneAt(elapsed));
+    render();
+    raf = requestAnimationFrame(tick);
+  }
+
+  function play() {
+    if (elapsed >= total) elapsed = 0;
+    playing = true;
+    stage.classList.remove('is-paused');
+    playIcon.firstElementChild.setAttribute('d', PAUSE_D);
+    playBtn.setAttribute('aria-label', 'Pause');
+    showScene(sceneAt(elapsed));
+    last = performance.now();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function pause() {
+    playing = false;
+    stage.classList.add('is-paused');
+    playIcon.firstElementChild.setAttribute('d', PLAY_D);
+    playBtn.setAttribute('aria-label', 'Play');
+    cancelAnimationFrame(raf);
+  }
+
+  function seek(t) {
+    elapsed = Math.max(0, Math.min(total, t));
+    current = -1;                  // force the scene to restart cleanly
+    showScene(sceneAt(elapsed));
+    render();
+  }
+
+  playBtn.addEventListener('click', function () { playing ? pause() : play(); });
+  replayBtn.addEventListener('click', function () { seek(0); play(); });
+
+  track.addEventListener('click', function (e) {
+    var r = track.getBoundingClientRect();
+    seek((e.clientX - r.left) / r.width * total);
+    play();
+  });
+  track.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { seek(elapsed + 3); e.preventDefault(); }
+    if (e.key === 'ArrowLeft')  { seek(elapsed - 3); e.preventDefault(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playing ? pause() : play(); }
+  });
+
+  seek(0);
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (calm.matches) { pause(); showScene(0); } else { play(); }
+})();
+</script>
+</body>
+</html>

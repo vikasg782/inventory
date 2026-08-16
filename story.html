@@ -5,307 +5,219 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>A Kennel Built to Last</title>
 <style>
-/* =============================================
-   UMEKA – "A Kennel Built to Last"
-   An animated short. Pure SVG + CSS keyframes.
-   ============================================= */
-
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --ink:        #17110A;
-  --ink-soft:   #241A0F;
-  --cream:      #FAF5EC;
-  --gold:       #C8922A;
-  --gold-light: #E8B84B;
-  --brown:      #6B3F1A;
-  --green:      #3D5A3E;
-  --rust:       #A6572E;
-  --muted:      #A6957A;
+  --ink: #17110A; --cream: #FAF5EC; --gold: #C8922A; --gold-light: #E8B84B;
+  --brown: #6B3F1A; --muted: #A6957A;
   --font-display: 'Playfair Display', Georgia, 'Iowan Old Style', serif;
   --font-ui: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 body {
-  background:
-    radial-gradient(120% 80% at 50% 0%, #2A1E11 0%, var(--ink) 55%, #0E0A05 100%);
-  color: var(--cream);
-  font-family: var(--font-ui);
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(16px, 3vw, 40px);
+  background: radial-gradient(120% 80% at 50% 0%, #2A1E11 0%, var(--ink) 55%, #0C0804 100%);
+  color: var(--cream); font-family: var(--font-ui); min-height: 100vh;
+  display: flex; align-items: center; justify-content: center; padding: clamp(16px, 3vw, 40px);
 }
 
 .film { width: min(1180px, 100%); display: flex; flex-direction: column; gap: 18px; }
-
-/* ---- Header ---- */
-.film-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.film-title { font-family: var(--font-display); font-size: clamp(22px, 3vw, 34px); font-weight: 700; letter-spacing: 0.01em; }
+.film-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.film-head .lockup { display: flex; align-items: center; gap: 14px; }
+.film-head .markicon { width: 40px; height: 40px; color: var(--gold); flex: none; }
+.film-title { font-family: var(--font-display); font-size: clamp(21px, 3vw, 33px); font-weight: 700; }
 .film-meta { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
 
-/* ---- Stage ---- */
 .stage {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  width: 100%;
-  border-radius: 14px;
-  overflow: hidden;
-  background: #0B0805;
+  position: relative; aspect-ratio: 16 / 9; width: 100%; border-radius: 14px;
+  overflow: hidden; background: #0B0805;
   box-shadow: 0 0 0 1px rgba(200,146,42,0.35), 0 30px 80px rgba(0,0,0,0.65), 0 0 90px rgba(200,146,42,0.10);
 }
-
-.scene {
-  position: absolute; inset: 0;
-  opacity: 0; visibility: hidden;
-  transition: opacity 520ms ease;
-}
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 520ms ease; }
 .scene.is-active { opacity: 1; visibility: visible; }
-.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage.is-paused .scene, .stage.is-paused .scene * { animation-play-state: paused !important; }
 
-.stage.is-paused .scene,
-.stage.is-paused .scene * { animation-play-state: paused !important; }
+.watermark {
+  position: absolute; right: 2.2%; top: 3.4%; width: 4.6%; z-index: 3;
+  color: rgba(250,245,236,0.5); mix-blend-mode: luminosity; pointer-events: none;
+}
+.scene.s1 ~ .watermark { display: none; }
 
-/* ---- Captions & title cards ---- */
+/* ---- captions, cards, stamp ---- */
 .cap {
-  position: absolute; left: 50%; bottom: 5.5%;
-  transform: translateX(-50%);
-  width: min(84%, 900px);
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: clamp(13px, 1.9vw, 25px);
-  line-height: 1.45;
-  color: var(--cream);
-  text-shadow: 0 2px 18px rgba(0,0,0,0.85), 0 1px 2px rgba(0,0,0,0.9);
-  opacity: 0;
+  position: absolute; left: 50%; bottom: 5.5%; transform: translateX(-50%);
+  width: min(84%, 900px); text-align: center; font-family: var(--font-display);
+  font-size: clamp(13px, 1.9vw, 25px); line-height: 1.45; color: var(--cream);
+  text-shadow: 0 2px 18px rgba(0,0,0,0.85), 0 1px 2px rgba(0,0,0,0.9); opacity: 0;
 }
 .scene.is-active .cap { animation: capIn 900ms 500ms ease both; }
-/* scene 7 runs two lines: the first steps aside before the second arrives */
-.scene.is-active .cap.first { animation: capIn 900ms 500ms ease both, capOut 700ms 7.4s ease forwards; }
-.scene.is-active .cap.late  { animation: capSwap 900ms 8s ease both; }
+.scene.is-active .cap.first { animation: capIn 900ms 500ms ease both, capOut 700ms 7.0s ease forwards; }
+.scene.is-active .cap.late { animation: capSwap 900ms 7.6s ease both; }
 
-.card {
-  position: absolute; inset: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 14px; text-align: center; padding: 5%;
-}
+.card { position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 4%; }
 .card .eyebrow { font-size: clamp(10px, 1.1vw, 13px); letter-spacing: 0.42em; text-transform: uppercase; color: var(--gold); }
-.card .big { font-family: var(--font-display); font-size: clamp(28px, 5.6vw, 68px); line-height: 1.06; text-wrap: balance; }
+.card .big { font-family: var(--font-display); font-size: clamp(26px, 5vw, 60px); line-height: 1.08; text-wrap: balance; }
 .card .sub { font-size: clamp(11px, 1.4vw, 16px); color: var(--muted); letter-spacing: 0.06em; }
 .card .rule { width: 74px; height: 2px; background: var(--gold); opacity: 0.9; }
-.card.end { justify-content: flex-start; padding-top: 6.5%; gap: 18px; }
-.card.end .big { font-size: clamp(22px, 4.2vw, 52px); max-width: 15ch; }
-.card .wordmark {
-  font-family: var(--font-display); font-weight: 700;
-  font-size: clamp(20px, 3vw, 38px); letter-spacing: 0.36em;
-  color: var(--gold-light); text-indent: 0.36em;
-}
+.titlemark, .endmark { width: clamp(80px, 12vw, 150px); height: auto; color: var(--gold-light); }
+.kennelmark { color: #6B3F1A; opacity: 0.55; }
+.sheetmark { color: #FBF1DF; }
+.signmark { color: #E8B84B; }
+.card.end { justify-content: flex-start; padding-top: 4.5%; gap: 16px; }
+.card.end .big { font-size: clamp(20px, 3.6vw, 44px); max-width: 16ch; }
+.card.end .endmark { --logo-ground: #160F07; }
+.s1card .titlemark { --logo-ground: #241708; }
 
 .stamp {
-  position: absolute; left: 21%; top: 78%;
-  transform: translate(-50%, -50%) rotate(-9deg);
-  border: 3px solid var(--brown);
-  color: var(--brown);
-  border-radius: 8px;
-  padding: 8px 16px;
-  max-width: 34%;
-  text-align: center;
-  font-size: clamp(9px, 1.25vw, 16px);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  line-height: 1.35;
-  text-transform: uppercase;
-  background: rgba(250,245,236,0.92);
-  box-shadow: 0 6px 24px rgba(60,38,12,0.22);
-  opacity: 0;
+  position: absolute; left: 21%; top: 78%; transform: translate(-50%,-50%) rotate(-9deg);
+  border: 3px solid var(--brown); color: var(--brown); border-radius: 8px; padding: 8px 16px;
+  max-width: 34%; text-align: center; font-size: clamp(9px, 1.25vw, 16px); font-weight: 700;
+  letter-spacing: 0.16em; line-height: 1.35; text-transform: uppercase;
+  background: rgba(250,245,236,0.92); box-shadow: 0 6px 24px rgba(60,38,12,0.22); opacity: 0;
 }
 
-/* ---- Weather overlays (scene 7) ---- */
+/* ---- weather ---- */
 .wx { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-.wx-rain {
-  background-image: repeating-linear-gradient(102deg,
-    rgba(210,230,255,0) 0 9px,
-    rgba(210,230,255,0.55) 9px 11px,
-    rgba(210,230,255,0) 11px 22px);
-  background-size: 100% 220px;
-}
-.wx-snow {
-  background-image:
+.wx-rain { background-image: repeating-linear-gradient(102deg,
+    rgba(210,230,255,0) 0 9px, rgba(210,230,255,0.55) 9px 11px, rgba(210,230,255,0) 11px 22px);
+  background-size: 100% 220px; }
+.wx-snow { background-image:
     radial-gradient(2.5px 2.5px at 12% 18%, #fff 99%, transparent),
     radial-gradient(2px 2px at 34% 62%, #fff 99%, transparent),
     radial-gradient(3px 3px at 58% 28%, #fff 99%, transparent),
     radial-gradient(2px 2px at 77% 74%, #fff 99%, transparent),
     radial-gradient(2.5px 2.5px at 91% 40%, #fff 99%, transparent);
-  background-size: 250px 230px;
-}
-.wx-heat { background: radial-gradient(70% 55% at 78% 12%, rgba(255,196,64,0.55), rgba(255,140,20,0.12) 55%, transparent 75%); }
+  background-size: 250px 230px; }
+.wx-heat { background: radial-gradient(70% 55% at 78% 12%, rgba(255,196,64,0.5), rgba(255,140,20,0.12) 55%, transparent 75%); }
 .wx-night { background: linear-gradient(180deg, rgba(12,20,48,0.72), rgba(12,20,48,0.42)); }
 
-/* ---- Controls ---- */
-.controls { display: flex; align-items: center; gap: 14px; }
-.btn {
-  appearance: none; border: 1px solid rgba(200,146,42,0.45);
-  background: rgba(200,146,42,0.10); color: var(--cream);
-  width: 46px; height: 46px; border-radius: 50%;
-  display: grid; place-items: center; cursor: pointer;
-  transition: background 180ms ease, transform 180ms ease;
-  flex: none;
+/* ---- poster ---- */
+.poster {
+  position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 5%;
+  background: radial-gradient(90% 90% at 50% 40%, rgba(42,30,17,0.96), rgba(11,8,5,0.99));
 }
+.poster.is-gone { display: none; }
+.poster .postermark { width: clamp(90px, 13vw, 160px); height: auto; color: var(--gold-light); --logo-ground: #1A1208; }
+.poster h2 { font-family: var(--font-display); font-size: clamp(22px, 3.6vw, 42px); font-weight: 700; }
+.poster p { font-size: clamp(11px, 1.3vw, 15px); color: var(--muted); letter-spacing: 0.06em; }
+.poster .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.poster button {
+  appearance: none; cursor: pointer; font: inherit; font-size: clamp(12px, 1.3vw, 15px);
+  padding: 12px 22px; border-radius: 99px; transition: background 180ms ease, transform 160ms ease;
+}
+.poster .primary { border: 0; background: linear-gradient(120deg, var(--gold), var(--gold-light)); color: #241708; font-weight: 700; }
+.poster .primary:hover { transform: translateY(-1px); }
+.poster .ghost { border: 1px solid rgba(250,245,236,0.32); background: transparent; color: var(--cream); }
+.poster .ghost:hover { background: rgba(250,245,236,0.08); }
+.poster button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+
+/* ---- controls ---- */
+.controls { display: flex; align-items: center; gap: 12px; }
+.btn { appearance: none; border: 1px solid rgba(200,146,42,0.45); background: rgba(200,146,42,0.10);
+  color: var(--cream); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  cursor: pointer; transition: background 180ms ease, transform 180ms ease; flex: none; }
 .btn:hover { background: rgba(200,146,42,0.24); }
 .btn:active { transform: scale(0.94); }
 .btn:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
 .btn svg { width: 18px; height: 18px; fill: var(--cream); }
-
-.track {
-  position: relative; flex: 1; height: 6px; border-radius: 99px;
-  background: rgba(250,245,236,0.14); cursor: pointer;
-}
-.track .fill { position: absolute; inset: 0 auto 0 0; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+.btn.is-off { opacity: 0.5; }
+.track { position: relative; flex: 1; height: 6px; border-radius: 99px; background: rgba(250,245,236,0.14); cursor: pointer; }
+.track .fill { position: absolute; inset: 0 auto 0 0; width: 0%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
 .track .tick { position: absolute; top: -3px; width: 1px; height: 12px; background: rgba(250,245,236,0.35); }
 .time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); flex: none; letter-spacing: 0.04em; }
 
-/* ---- Chapter filmstrip ---- */
-.strip {
-  display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
-  border-top: 1px dashed rgba(250,245,236,0.16);
-  border-bottom: 1px dashed rgba(250,245,236,0.16);
-  padding: 10px 0;
-}
-.chap {
-  appearance: none; border: 0; background: transparent; cursor: pointer;
-  color: var(--muted); text-align: left; padding: 8px 10px; border-radius: 8px;
-  font-size: 11px; line-height: 1.3; letter-spacing: 0.04em;
-  border-left: 2px solid rgba(250,245,236,0.16);
-  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
-}
+.strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
+  border-top: 1px dashed rgba(250,245,236,0.16); border-bottom: 1px dashed rgba(250,245,236,0.16); padding: 10px 0; }
+.chap { appearance: none; border: 0; background: transparent; cursor: pointer; color: var(--muted);
+  text-align: left; padding: 8px 10px; border-radius: 8px; font-size: 11px; line-height: 1.3;
+  letter-spacing: 0.04em; border-left: 2px solid rgba(250,245,236,0.16);
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease; }
 .chap span { display: block; font-size: 10px; letter-spacing: 0.22em; color: rgba(250,245,236,0.35); margin-bottom: 3px; }
 .chap:hover { color: var(--cream); background: rgba(250,245,236,0.05); }
 .chap[aria-current="true"] { color: var(--gold-light); border-left-color: var(--gold); }
 .chap:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
-
 .note { font-size: 12px; color: rgba(250,245,236,0.42); line-height: 1.6; }
 .note b { color: var(--muted); font-weight: 600; }
+@media (max-width: 720px) { .strip { grid-template-columns: repeat(4, 1fr); } }
 
-@media (max-width: 720px) {
-  .strip { grid-template-columns: repeat(4, 1fr); }
-}
+/* ================= character rigging ================= */
+.joint { transform-box: fill-box; transform-origin: 50% 0%; }
+.figure .tail { transform-origin: 100% 100%; }
+.figure .ear { transform-origin: 50% 6%; }
+.figure .dhead { transform-box: fill-box; transform-origin: 22% 60%; }
+.figure .bob, .figure .dbody { transform-box: fill-box; transform-origin: 50% 100%; }
 
-/* =============================================
-   KEYFRAMES
-   ============================================= */
-@keyframes capIn   { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
-@keyframes capSwap { 0% { opacity: 0; transform: translate(-50%, 14px); } 12%,100% { opacity: 1; transform: translate(-50%, 0); } }
-@keyframes capOut  { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -12px); } }
-@keyframes fadeUp  { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes swingF { 0%,100% { transform: rotate(24deg); } 50% { transform: rotate(-22deg); } }
+@keyframes swingB { 0%,100% { transform: rotate(-22deg); } 50% { transform: rotate(24deg); } }
+@keyframes kneeF { 0% { transform: rotate(4deg); } 25% { transform: rotate(30deg); }
+                   50% { transform: rotate(6deg); } 75% { transform: rotate(38deg); } 100% { transform: rotate(4deg); } }
+@keyframes kneeB { 0% { transform: rotate(6deg); } 25% { transform: rotate(38deg); }
+                   50% { transform: rotate(4deg); } 75% { transform: rotate(30deg); } 100% { transform: rotate(6deg); } }
+@keyframes elbowF { 0%,100% { transform: rotate(14deg); } 50% { transform: rotate(30deg); } }
+@keyframes bobY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes dSwingF { 0%,100% { transform: rotate(20deg); } 50% { transform: rotate(-18deg); } }
+@keyframes dSwingB { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(20deg); } }
+@keyframes hockF { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(22deg); } }
+@keyframes tailWag { 0%,100% { transform: rotate(-22deg); } 50% { transform: rotate(20deg); } }
 
-@keyframes walkAcross { from { transform: translate(-260px, 0); } to { transform: translate(880px, 0); } }
-@keyframes walkOn     { from { transform: translate(-240px, 0); } to { transform: translate(300px, 0); } }
-@keyframes bob        { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-@keyframes swingA     { 0%,100% { transform: rotate(24deg); } 50% { transform: rotate(-24deg); } }
-@keyframes swingB     { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
-@keyframes armA       { 0%,100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
-@keyframes tailWag    { 0%,100% { transform: rotate(-26deg); } 50% { transform: rotate(26deg); } }
-@keyframes tailDroop  { from { transform: rotate(0deg); } to { transform: rotate(126deg); } }
-@keyframes earDroop   { from { transform: rotate(0deg); } to { transform: rotate(34deg); } }
-@keyframes headDown   { from { transform: translateY(0); } to { transform: translateY(16px); } }
+.walking .man .legN { animation: swingF 0.72s ease-in-out infinite; }
+.walking .man .legF { animation: swingB 0.72s ease-in-out infinite; }
+.walking .man .legN .shin { animation: kneeF 0.72s ease-in-out infinite; }
+.walking .man .legF .shin { animation: kneeB 0.72s ease-in-out infinite; }
+.walking .man .armN { animation: swingB 0.72s ease-in-out infinite; }
+.walking .man .armF { animation: swingF 0.72s ease-in-out infinite; }
+.walking .man .armN .fore, .walking .man .armF .fore { animation: elbowF 0.72s ease-in-out infinite; }
+.walking .man .bob { animation: bobY 0.36s ease-in-out infinite; }
+.walking .dog .legFN, .walking .dog .legHF { animation: dSwingF 0.72s ease-in-out infinite; }
+.walking .dog .legFF, .walking .dog .legHN { animation: dSwingB 0.72s ease-in-out infinite; }
+.walking .dog .legHN .hock, .walking .dog .legHF .hock { animation: hockF 0.72s ease-in-out infinite; }
+.walking .dog .dbody { animation: bobY 0.36s ease-in-out infinite; }
+.walking .dog .tail { animation: tailWag 0.42s ease-in-out infinite; }
 
-@keyframes tear       { 0% { opacity: 0; transform: translateY(0) scale(0.4); } 15% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(84px) scale(0.8); } }
-@keyframes dustFall   { 0% { opacity: 0; transform: translateY(-6px); } 20% { opacity: 0.75; } 100% { opacity: 0; transform: translateY(120px); } }
-@keyframes crawl      { 0% { transform: translate(0,0); } 50% { transform: translate(64px, -20px); } 100% { transform: translate(128px, 4px); } }
-@keyframes wiggle     { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
-@keyframes plankDrop  { 0%,55% { transform: translate(0,0) rotate(0); } 78% { transform: translate(-22px, 74px) rotate(-16deg); } 100% { transform: translate(-34px, 90px) rotate(-7deg); } }
-@keyframes shudder    { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+/* ---- scene 1 ---- */
+.s1.is-active .titlemark { animation: fadeUp 1100ms 150ms ease both; }
+.s1.is-active .big { animation: fadeUp 1100ms 700ms ease both; }
+.s1.is-active .rule { animation: fadeIn 900ms 1200ms ease both; }
+.s1.is-active .sub { animation: fadeUp 900ms 1500ms ease both; }
+.s1.is-active .grain { animation: sway 9s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 
-@keyframes popIn      { 0% { opacity: 0; transform: translate(-50%,-50%) rotate(-9deg) scale(2.1); } 60% { opacity: 1; transform: translate(-50%,-50%) rotate(-9deg) scale(0.94); } 100% { opacity: 1; transform: translate(-50%,-50%) rotate(-9deg) scale(1); } }
-@keyframes sheetLift  { 0% { transform: translate(0,0) rotate(0); } 100% { transform: translate(-286px, 118px) rotate(-5deg); } }
-@keyframes shine      { 0% { opacity: 0; transform: translateX(-380px) skewX(-18deg); } 15%,70% { opacity: 0.55; } 100% { opacity: 0; transform: translateX(430px) skewX(-18deg); } }
+/* ---- scene 2 ---- */
+.s2.is-active .walkers { animation: walkAcross 7.5s linear both; }
+.s2.is-active .sunset { animation: fadeIn 3s ease both; }
 
-@keyframes flyIn      { 0% { opacity: 0; transform: translate(var(--dx,-420px), var(--dy,-260px)) rotate(var(--dr,-40deg)); } 55% { opacity: 1; } 100% { opacity: 1; transform: translate(0,0) rotate(0); } }
-@keyframes hammer     { 0%,100% { transform: rotate(-52deg); } 45% { transform: rotate(6deg); } 60% { transform: rotate(0deg); } }
-@keyframes tap        { 0%,55% { opacity: 0; transform: scale(0.4); } 62% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
-@keyframes chip       { 0% { opacity: 0; transform: translate(0,0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--cx,40px), 90px); } }
-
-@keyframes leapIn     { 0% { transform: translate(300px, 0); } 45% { transform: translate(90px, -74px); } 70% { transform: translate(10px, 0); } 82% { transform: translate(0,-14px); } 100% { transform: translate(0,0); } }
-@keyframes heart      { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-190px) scale(1.1); } }
-
-@keyframes spin       { to { transform: rotate(360deg); } }
-@keyframes drift      { from { transform: translateY(-220px); } to { transform: translateY(220px); } }
-@keyframes snowDrift  { from { transform: translate(0,-300px); } to { transform: translate(24px, 300px); } }
-@keyframes bounceOff  { 0% { opacity: 0; transform: translate(-230px, 0); } 12% { opacity: 1; } 46% { transform: translate(0,0); } 54% { transform: translate(6px,0); } 100% { opacity: 0; transform: translate(-300px, -120px) rotate(220deg); } }
-@keyframes spark      { 0%,44% { opacity: 0; transform: scale(0.3); } 52% { opacity: 1; transform: scale(1.25); } 70%,100% { opacity: 0; transform: scale(1.7); } }
-@keyframes sway       { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
-@keyframes glow       { 0%,100% { opacity: 0.35; } 50% { opacity: 0.85; } }
-
-/* =============================================
-   SCENE 1 — Title
-   ============================================= */
-.s1.is-active .card .eyebrow { animation: fadeUp 900ms 200ms ease both; }
-.s1.is-active .card .rule    { animation: fadeIn 900ms 600ms ease both; }
-.s1.is-active .card .big     { animation: fadeUp 1100ms 700ms ease both; }
-.s1.is-active .card .sub     { animation: fadeUp 900ms 1400ms ease both; }
-.s1.is-active .grain-a       { animation: sway 9s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
-
-/* =============================================
-   SCENE 2 — The walk home
-   ============================================= */
-.s2.is-active .walkers  { animation: walkAcross 7s linear both; }
-.s2.is-active .man-bob,
-.s2.is-active .dog-bob  { animation: bob 620ms ease-in-out infinite; }
-.s2.is-active .dog-bob  { animation-delay: 120ms; }
-.legA, .legB, .armA, .armB, .tail, .ear, .dog-legA, .dog-legB {
-  transform-box: fill-box;
-}
-.legA { transform-origin: 50% 4%; } .legB { transform-origin: 50% 4%; }
-.armA { transform-origin: 50% 6%; } .armB { transform-origin: 50% 6%; }
-.dog-legA, .dog-legB { transform-origin: 50% 6%; }
-.tail { transform-origin: 4% 92%; }
-.ear  { transform-origin: 62% 10%; }
-.s2.is-active .legA, .s2.is-active .dog-legA { animation: swingA 620ms ease-in-out infinite; }
-.s2.is-active .legB, .s2.is-active .dog-legB { animation: swingB 620ms ease-in-out infinite; }
-.s2.is-active .armA { animation: armA 620ms ease-in-out infinite; }
-.s2.is-active .armB { animation: swingA 620ms ease-in-out infinite; }
-.s2.is-active .tail { animation: tailWag 400ms ease-in-out infinite; }
-.s2.is-active .sun-set { animation: fadeIn 3s ease both; }
-
-/* =============================================
-   SCENE 3 — Termite damage
-   ============================================= */
-.s3.is-active .walk-in { animation: walkOn 2.6s linear both; }
-.s3.is-active .legA, .s3.is-active .dog-legA { animation: swingA 620ms ease-in-out 4; }
-.s3.is-active .legB, .s3.is-active .dog-legB { animation: swingB 620ms ease-in-out 4; }
-.s3.is-active .armA { animation: armA 620ms ease-in-out 4; }
-.s3.is-active .tail { animation: tailWag 400ms ease-in-out 4, tailDroop 900ms 3.1s ease both; }
-.s3.is-active .ear  { animation: earDroop 900ms 3.1s ease both; }
-.s3.is-active .dog-head { animation: headDown 900ms 3.2s ease both; transform-box: fill-box; }
-.s3.is-active .tear { animation: tear 2.4s 4.2s ease-in infinite; transform-box: fill-box; }
+/* ---- scene 3 ---- */
+.s3.is-active .arrive { animation: walkOn 2.8s linear both; }
+.s3.is-active .man .legN, .s3.is-active .man .legF, .s3.is-active .man .armN, .s3.is-active .man .armF,
+.s3.is-active .man .shin, .s3.is-active .man .fore, .s3.is-active .man .bob,
+.s3.is-active .dog .legFN, .s3.is-active .dog .legFF, .s3.is-active .dog .legHN, .s3.is-active .dog .legHF,
+.s3.is-active .dog .hock, .s3.is-active .dog .dbody { animation-iteration-count: 3.9; }
+.s3.is-active .dog .tail { animation: tailWag 0.42s ease-in-out 7, tailDroop 900ms 3.1s ease both; }
+.s3.is-active .dog .ear { animation: earDroop 900ms 3.2s ease both; }
+.s3.is-active .dog .dhead { animation: headDown 1000ms 3.2s ease both; }
+.s3.is-active .teardrop { animation: tear 2.6s 4.4s ease-in infinite; transform-box: fill-box; }
 .s3.is-active .wreck { animation: shudder 260ms 3s ease-in-out 6; transform-box: fill-box; }
-.s3.is-active .plank-loose { animation: plankDrop 2.4s 3s ease-in both; transform-box: fill-box; transform-origin: 50% 0%; }
+.s3.is-active .plank { animation: plankDrop 2.4s 3s ease-in both; transform-box: fill-box; transform-origin: 50% 0%; }
 .s3.is-active .dust { animation: dustFall 2.6s linear infinite; transform-box: fill-box; }
-.s3.is-active .dust-2 { animation-delay: 0.7s; }
-.s3.is-active .dust-3 { animation-delay: 1.4s; }
-.s3.is-active .dust-4 { animation-delay: 2.0s; }
+.s3.is-active .d2 { animation-delay: 0.7s; } .s3.is-active .d3 { animation-delay: 1.4s; }
+.s3.is-active .d4 { animation-delay: 2s; }
 .s3.is-active .termite { animation: crawl 5s linear infinite; }
-.s3.is-active .termite-2 { animation-delay: 1.3s; }
-.s3.is-active .termite-3 { animation-delay: 2.6s; }
+.s3.is-active .t2 { animation-delay: 1.3s; } .s3.is-active .t3 { animation-delay: 2.6s; }
 .s3.is-active .termite .seg { animation: wiggle 320ms ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 
-/* =============================================
-   SCENE 4 — The Umeka shop
-   ============================================= */
-.s4.is-active .shopper  { animation: walkOn 2.4s linear both; }
-.s4.is-active .legA { animation: swingA 620ms ease-in-out 4; }
-.s4.is-active .legB { animation: swingB 620ms ease-in-out 4; }
-.s4.is-active .sheet-buy { animation: sheetLift 1.6s 3.1s ease-in-out both; transform-box: fill-box; }
-.s4.is-active .shine { animation: shine 2.2s 3.4s ease-in-out both; transform-box: fill-box; }
-.s4.is-active .stamp { animation: popIn 700ms 4.9s cubic-bezier(0.2,1.5,0.4,1) both; }
-.s4.is-active .awning-l { animation: nudge 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
-@keyframes nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+/* ---- scene 4 ---- */
+.s4.is-active .shopper { animation: walkOn 2.6s linear both; }
+.s4.is-active .man .legN, .s4.is-active .man .legF, .s4.is-active .man .armN, .s4.is-active .man .armF,
+.s4.is-active .man .shin, .s4.is-active .man .fore, .s4.is-active .man .bob { animation-iteration-count: 3.6; }
+.s4.is-active .sheet { animation: sheetLift 1.7s 3.2s ease-in-out both; transform-box: fill-box; }
+.s4.is-active .shine { animation: shine 2.2s 3.5s ease-in-out both; transform-box: fill-box; }
+.s4.is-active .stamp { animation: popIn 700ms 5s cubic-bezier(0.2,1.5,0.4,1) both; }
+.s4.is-active .awning { animation: nudge 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+.s4.is-active .signmark { animation: fadeIn 1200ms 400ms ease both; }
 
-/* =============================================
-   SCENE 5 — The build
-   ============================================= */
+/* ---- scene 5 ---- */
 .s5 .panel { opacity: 0; transform-box: fill-box; }
 .s5.is-active .panel { animation: flyIn 900ms ease-out both; }
 .s5.is-active .p1 { --dx:-520px; --dy:-120px; --dr:-45deg; animation-delay: 0.5s; }
@@ -313,484 +225,1366 @@ body {
 .s5.is-active .p3 { --dx:-420px; --dy: 300px; --dr: 30deg; animation-delay: 2.1s; }
 .s5.is-active .p4 { --dx: 460px; --dy: 320px; --dr:-35deg; animation-delay: 2.9s; }
 .s5.is-active .p5 { --dx: 0px;   --dy:-420px; --dr: 12deg; animation-delay: 3.7s; }
-.s5.is-active .p6 { --dx:-120px; --dy:-380px; --dr:-16deg; animation-delay: 4.5s; }
+.s5.is-active .p6 { --dx:-120px; --dy: 380px; --dr:-16deg; animation-delay: 4.5s; }
 .s5.is-active .builder { animation: fadeIn 600ms 4.9s ease both; }
-.s5.is-active .hammer { animation: hammer 700ms 5.2s ease-in-out 5 both; transform-box: fill-box; transform-origin: 12% 88%; }
-.s5.is-active .tap { animation: tap 700ms 5.2s ease-out 5 both; transform-box: fill-box; transform-origin: 50% 50%; }
+.s5.is-active .man .armN { animation: hammerArm 800ms 5.2s ease-in-out 5 both; }
+.s5.is-active .tap { animation: tap 800ms 5.2s ease-out 5 both; transform-box: fill-box; transform-origin: 50% 50%; }
 .s5.is-active .chip { animation: chip 900ms 5.4s ease-out 4 both; transform-box: fill-box; }
-.s5.is-active .chip-2 { --cx:-44px; animation-delay: 5.7s; }
-.s5.is-active .chip-3 { --cx: 62px; animation-delay: 6.1s; }
+.s5.is-active .c2 { --cx:-44px; animation-delay: 5.8s; }
+.s5.is-active .c3 { --cx: 62px; animation-delay: 6.2s; }
 
-/* =============================================
-   SCENE 6 — The reveal
-   ============================================= */
-.s6.is-active .dog-leap { animation: leapIn 1.8s 1.2s cubic-bezier(0.3,0.8,0.4,1) both; }
-.s6.is-active .tail { animation: tailWag 280ms 3s ease-in-out infinite; }
+/* ---- scene 6 ---- */
+.s6.is-active .leaper { animation: leapIn 1.8s 1.2s cubic-bezier(0.3,0.8,0.4,1) both; }
+.s6.is-active .dog .tail { animation: tailWag 0.3s 3s ease-in-out infinite; }
+.s6.is-active .dog .dbody { animation: bobY 0.6s 3s ease-in-out infinite; }
 .s6.is-active .heart { animation: heart 3s 3.2s ease-out infinite; transform-box: fill-box; }
-.s6.is-active .heart-2 { animation-delay: 3.9s; }
-.s6.is-active .heart-3 { animation-delay: 4.6s; }
-.s6.is-active .nameplate { animation: popIn2 700ms 2.6s cubic-bezier(0.2,1.5,0.4,1) both; transform-box: fill-box; transform-origin: 50% 50%; }
-@keyframes popIn2 { 0% { opacity: 0; transform: scale(1.9); } 60% { opacity: 1; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
+.s6.is-active .h2 { animation-delay: 3.9s; } .s6.is-active .h3 { animation-delay: 4.6s; }
 
-/* =============================================
-   SCENE 7 — Seasons pass
-   ============================================= */
-.s7.is-active .wx-heat  { animation: wxHeat 14s linear both; }
-.s7.is-active .wx-rain  { animation: wxRain 14s linear both, drift 900ms linear infinite; }
-.s7.is-active .wx-snow  { animation: wxSnow 14s linear both, snowDrift 6s linear infinite; }
+/* ---- scene 7 ---- */
+.s7.is-active .wx-heat { animation: wxHeat 14s linear both; }
+.s7.is-active .wx-rain { animation: wxRain 14s linear both, drift 900ms linear infinite; }
+.s7.is-active .wx-snow { animation: wxSnow 14s linear both, snowDrift 6s linear infinite; }
 .s7.is-active .wx-night { animation: wxNight 14s linear both; }
-@keyframes wxHeat  { 0%,4% { opacity: 0; } 10%,22% { opacity: 1; } 30%,100% { opacity: 0; } }
-@keyframes wxRain  { 0%,30% { opacity: 0; } 36%,52% { opacity: 0.85; } 60%,100% { opacity: 0; } }
-@keyframes wxSnow  { 0%,58% { opacity: 0; } 64%,78% { opacity: 0.95; } 86%,100% { opacity: 0; } }
+@keyframes wxHeat { 0%,4% { opacity: 0; } 10%,22% { opacity: 1; } 30%,100% { opacity: 0; } }
+@keyframes wxRain { 0%,30% { opacity: 0; } 36%,52% { opacity: 0.85; } 60%,100% { opacity: 0; } }
+@keyframes wxSnow { 0%,58% { opacity: 0; } 64%,78% { opacity: 0.95; } 86%,100% { opacity: 0; } }
 @keyframes wxNight { 0%,32% { opacity: 0; } 40%,80% { opacity: 0.75; } 90%,100% { opacity: 0; } }
 .s7.is-active .suncycle { animation: sunCycle 14s linear both; }
 @keyframes sunCycle { 0%,26% { opacity: 1; } 34%,86% { opacity: 0; } 96%,100% { opacity: 1; } }
 .s7.is-active .clouds { animation: cloudCycle 14s linear both; }
 @keyframes cloudCycle { 0%,26% { opacity: 0; } 34%,84% { opacity: 0.85; } 94%,100% { opacity: 0; } }
-.s7.is-active .sun-rays { animation: spin 26s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
-.s7.is-active .puddle   { animation: puddle 14s linear both; transform-box: fill-box; }
-@keyframes puddle { 0%,34% { opacity: 0; transform: scaleX(0.2); } 48%,58% { opacity: 0.7; transform: scaleX(1); } 72%,100% { opacity: 0; transform: scaleX(1.1); } }
-.s7.is-active .snowcap  { animation: snowcap 14s linear both; transform-box: fill-box; }
+.s7.is-active .rays { animation: spin 26s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.s7.is-active .puddle { animation: puddle 14s linear both; transform-box: fill-box; }
+@keyframes puddle { 0%,34% { opacity: 0; transform: scaleX(0.2); } 48%,58% { opacity: 0.7; transform: scaleX(1); }
+                    72%,100% { opacity: 0; transform: scaleX(1.1); } }
+.s7.is-active .snowcap { animation: snowcap 14s linear both; transform-box: fill-box; }
 @keyframes snowcap { 0%,60% { opacity: 0; } 68%,80% { opacity: 1; } 90%,100% { opacity: 0; } }
 .s7.is-active .bug { animation: bounceOff 4.6s 1.4s ease-in-out infinite; }
 .s7.is-active .bug .seg { animation: wiggle 320ms ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 .s7.is-active .spark { animation: spark 4.6s 1.4s ease-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 .s7.is-active .yearcard { animation: yearCard 3.4s ease both; }
-@keyframes yearCard { 0% { opacity: 0; transform: scale(1.06); } 14%,62% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+.s7.is-active .oldfriend { animation: fadeIn 1400ms 11.2s ease both; }
+.s7.is-active .oldfriend .tail { animation: tailWag 0.5s 11.6s ease-in-out infinite; }
 
-/* =============================================
-   SCENE 8 — End card
-   ============================================= */
-.s8.is-active .card .wordmark { animation: fadeUp 900ms 200ms ease both; }
-.s8.is-active .card .big     { animation: fadeUp 1000ms 700ms ease both; }
-.s8.is-active .card .rule    { animation: fadeIn 900ms 1300ms ease both; }
-.s8.is-active .card .sub     { animation: fadeUp 900ms 1500ms ease both; }
-.s8.is-active .card .eyebrow { animation: fadeUp 900ms 2000ms ease both; }
-.s8.is-active .end-kennel    { animation: fadeUp 1200ms 200ms ease both; }
-.s8.is-active .halo          { animation: glow 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+/* ---- scene 8 ---- */
+.s8.is-active .endmark { animation: fadeUp 1000ms 200ms ease both; }
+.s8.is-active .card .big { animation: fadeUp 1000ms 900ms ease both; }
+.s8.is-active .card .rule { animation: fadeIn 900ms 1500ms ease both; }
+.s8.is-active .card .eyebrow { animation: fadeUp 900ms 1800ms ease both; }
+.s8.is-active .halo { animation: glow 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 
-@media (prefers-reduced-motion: reduce) {
-  .scene { transition: none; }
-}
+/* ---- shared keyframes ---- */
+@keyframes capIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes capOut { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -12px); } }
+@keyframes capSwap { 0% { opacity: 0; transform: translate(-50%, 14px); } 12%,100% { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sway { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@keyframes walkAcross { from { transform: translate(-320px,0); } to { transform: translate(980px,0); } }
+@keyframes walkOn { from { transform: translate(-300px,0); } to { transform: translate(300px,0); } }
+@keyframes tailDroop { from { transform: rotate(0deg); } to { transform: rotate(112deg); } }
+@keyframes earDroop { from { transform: rotate(0deg); } to { transform: rotate(26deg); } }
+@keyframes headDown { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(18px) rotate(9deg); } }
+@keyframes tear { 0% { opacity: 0; transform: translateY(0) scale(0.4); } 15% { opacity: 1; transform: translateY(0) scale(1); }
+                  100% { opacity: 0; transform: translateY(70px) scale(0.8); } }
+@keyframes dustFall { 0% { opacity: 0; transform: translateY(-6px); } 20% { opacity: 0.75; } 100% { opacity: 0; transform: translateY(120px); } }
+@keyframes crawl { 0% { transform: translate(0,0); } 50% { transform: translate(64px,-20px); } 100% { transform: translate(128px,4px); } }
+@keyframes wiggle { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+@keyframes plankDrop { 0%,55% { transform: translate(0,0) rotate(0); } 78% { transform: translate(-22px,74px) rotate(-16deg); }
+                       100% { transform: translate(-34px,90px) rotate(-7deg); } }
+@keyframes shudder { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes popIn { 0% { opacity: 0; transform: translate(-50%,-50%) rotate(-9deg) scale(2.1); }
+                   60% { opacity: 1; transform: translate(-50%,-50%) rotate(-9deg) scale(0.94); }
+                   100% { opacity: 1; transform: translate(-50%,-50%) rotate(-9deg) scale(1); } }
+@keyframes sheetLift { 0% { transform: translate(0,0) rotate(0); } 100% { transform: translate(-262px,132px) rotate(-5deg); } }
+@keyframes shine { 0% { opacity: 0; transform: translateX(-380px) skewX(-18deg); } 15%,70% { opacity: 0.55; }
+                   100% { opacity: 0; transform: translateX(430px) skewX(-18deg); } }
+@keyframes flyIn { 0% { opacity: 0; transform: translate(var(--dx,-420px), var(--dy,-260px)) rotate(var(--dr,-40deg)); }
+                   55% { opacity: 1; } 100% { opacity: 1; transform: translate(0,0) rotate(0); } }
+@keyframes hammerArm { 0%,100% { transform: rotate(-128deg); } 45% { transform: rotate(-46deg); } 58% { transform: rotate(-56deg); } }
+@keyframes tap { 0%,52% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes chip { 0% { opacity: 0; transform: translate(0,0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--cx,40px),90px); } }
+@keyframes leapIn { 0% { transform: translate(300px,0); } 45% { transform: translate(90px,-74px); }
+                    70% { transform: translate(10px,0); } 82% { transform: translate(0,-14px); } 100% { transform: translate(0,0); } }
+@keyframes heart { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 20% { opacity: 1; }
+                   100% { opacity: 0; transform: translateY(-190px) scale(1.1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes drift { from { transform: translateY(-220px); } to { transform: translateY(220px); } }
+@keyframes snowDrift { from { transform: translate(0,-300px); } to { transform: translate(24px,300px); } }
+@keyframes bounceOff { 0% { opacity: 0; transform: translate(-230px,0); } 12% { opacity: 1; } 46% { transform: translate(0,0); }
+                       54% { transform: translate(6px,0); } 100% { opacity: 0; transform: translate(-300px,-120px) rotate(220deg); } }
+@keyframes spark { 0%,44% { opacity: 0; transform: scale(0.3); } 52% { opacity: 1; transform: scale(1.25); } 70%,100% { opacity: 0; transform: scale(1.7); } }
+@keyframes yearCard { 0% { opacity: 0; transform: scale(1.06); } 14%,62% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+@keyframes glow { 0%,100% { opacity: 0.35; } 50% { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) { .scene { transition: none; } }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="umekaMark" viewBox="-140 -140 280 280">
+    <clipPath id="ringClip"><circle cx="0" cy="0" r="122"/></clipPath>
+    <circle cx="0" cy="0" r="126" fill="none" stroke="currentColor" stroke-width="7"/>
+    
+    <g clip-path="url(#ringClip)">
+      <g transform="translate(2,-6) scale(1.06)">
+        <path d="M6 -14 C26 -30, 40 -54, 44 -86" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M18 -30 C34 -34, 52 -44, 62 -60" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 -46 C48 -46, 64 -40, 74 -30" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M10 -22 C4 -44, 8 -64, 20 -80" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round"/><path transform="translate(44,-86) rotate(-16) scale(1.2)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(62,-60) rotate(-60) scale(1.0)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(74,-30) rotate(-102) scale(0.85)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(20,-80) rotate(6) scale(1.0)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(33,-62) rotate(-32) scale(0.75)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(52,-78) rotate(-38) scale(0.78)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(14,-52) rotate(-6) scale(0.66)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(30,-96) rotate(-10) scale(0.8)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(56,-44) rotate(-84) scale(0.62)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(40,-70) rotate(-46) scale(0.6)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path d="M-6 -14 C-26 -30, -40 -54, -44 -86" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-18 -30 C-34 -34, -52 -44, -62 -60" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-30 -46 C-48 -46, -64 -40, -74 -30" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M-10 -22 C-4 -44, -8 -64, -20 -80" stroke="currentColor" stroke-width="4.5" fill="none" stroke-linecap="round"/><path transform="translate(-44,-86) rotate(16) scale(1.2)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(-62,-60) rotate(60) scale(1.0)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(-74,-30) rotate(102) scale(0.85)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(-20,-80) rotate(-6) scale(1.0)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(-33,-62) rotate(32) scale(0.75)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(-52,-78) rotate(38) scale(0.78)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(-14,-52) rotate(6) scale(0.66)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(-30,-96) rotate(10) scale(0.8)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(-56,-44) rotate(84) scale(0.62)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/><path transform="translate(-40,-70) rotate(46) scale(0.6)" d="M0 0 C7 -11 8 -24 0 -36 C-8 -24 -7 -11 0 0 Z" fill="currentColor"/>
+        <path d="M-8 -10
+                 C 6 -14, 20 -4, 26 12
+                 C 32 28, 40 44, 44 56
+                 C 47 66, 41 73, 32 70
+                 C 21 67, 13 58, 7 47
+                 C 1 37, -7 33, -16 35
+                 C -33 39, -45 54, -50 74
+                 C -55 94, -53 114, -47 132
+                 L -88 132
+                 C -96 104, -90 68, -70 44
+                 C -54 24, -32 12, -17 9
+                 C -15 0, -12 -6, -8 -10 Z" fill="currentColor"/>
+        <path d="M-18 8 C-30 2, -40 4, -46 12 C-38 10, -28 12, -20 16 Z" fill="currentColor"/>
+        <ellipse cx="14" cy="26" rx="6.5" ry="4.5" fill="var(--logo-ground, #FAF5EC)" transform="rotate(28 14 26)"/>
+        <path d="M36 60 q6 3 5 8" stroke="var(--logo-ground, #FAF5EC)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+    </g>
+    <g transform="translate(96,-96)">
+      <circle r="20" fill="none" stroke="currentColor" stroke-width="5"/>
+      <path d="M-7 10 V-10 H2 A7 7 0 0 1 2 3 H-7 M2 3 L8 10" stroke="currentColor"
+            stroke-width="4" fill="none" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+  <symbol id="umekaWord" viewBox="-6 -6 406 76">
+    <g fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="butt">
+      <path d="M8 4 V30 A26 26 0 0 0 60 30 V4"/>
+      <path d="M92 56 V4 L120 40 L148 4 V56"/>
+      <path d="M180 4 H232 M180 30 H222 M180 56 H232 M180 4 V56"/>
+      <path d="M264 4 V56 M264 33 L300 4 M276 26 L306 56"/>
+      <path d="M334 56 L360 4 L386 56"/>
+    </g></symbol>
+  <symbol id="umekaLock" viewBox="0 0 394 376">
+    <g transform="translate(197,132)"><use href="#umekaMark" x="-126" y="-126" width="252" height="252"/></g>
+    <use href="#umekaWord" x="0" y="296" width="394" height="74"/>
+  </symbol></defs></svg>
+
 <main class="film">
   <div class="film-head">
-    <h1 class="film-title">A Kennel Built to Last</h1>
-    <p class="film-meta">Umeka&nbsp;·&nbsp;Animated short&nbsp;·&nbsp;61 sec</p>
+    <div class="lockup">
+      <svg class="markicon" viewBox="-140 -140 280 280" aria-hidden="true">
+        <use href="#umekaMark" x="-140" y="-140" width="280" height="280"/>
+      </svg>
+      <h1 class="film-title">A Kennel Built to Last</h1>
+    </div>
+    <p class="film-meta">Umeka&nbsp;·&nbsp;Animated short&nbsp;·&nbsp;1:05</p>
   </div>
 
   <div class="stage" id="stage">
-
-    <!-- ============ SCENE 1 — TITLE ============ -->
     <section class="scene s1" aria-label="Title">
-      <svg viewBox="0 0 1600 900" role="img" aria-label="Wood grain title background">
-        <defs>
-          <linearGradient id="woodbg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#3A2611"/><stop offset="1" stop-color="#1A1208"/>
-          </linearGradient>
-        </defs>
-        <rect width="1600" height="900" fill="url(#woodbg)"/>
-        <g class="grain-a" opacity="0.35" fill="none" stroke="#6B3F1A" stroke-width="3">
-          <path d="M-40 170 C 300 120, 700 220, 1100 150 S 1560 190, 1660 140"/>
-          <path d="M-40 300 C 340 250, 660 350, 1040 280 S 1520 320, 1660 270"/>
-          <path d="M-40 620 C 320 570, 700 670, 1080 600 S 1540 640, 1660 590"/>
-          <path d="M-40 760 C 360 710, 720 810, 1120 740 S 1560 780, 1660 730"/>
-        </g>
-        <g opacity="0.5" fill="none" stroke="#C8922A" stroke-width="2">
-          <path d="M120 120 h1360 v660 h-1360 z" stroke-dasharray="14 12" opacity="0.35"/>
-        </g>
+      <svg viewBox="0 0 1600 900" role="img" aria-label="Title">
+      <defs>
+        <linearGradient id="woodbg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3A2611"/><stop offset="1" stop-color="#160F07"/>
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#woodbg)"/>
+      <g class="grain" opacity="0.32" fill="none" stroke="#6B3F1A" stroke-width="3">
+        <path d="M-40 170 C 300 120, 700 220, 1100 150 S 1560 190, 1660 140"/>
+        <path d="M-40 300 C 340 250, 660 350, 1040 280 S 1520 320, 1660 270"/>
+        <path d="M-40 640 C 320 590, 700 690, 1080 620 S 1540 660, 1660 610"/>
+        <path d="M-40 780 C 360 730, 720 830, 1120 760 S 1560 800, 1660 750"/>
+      </g>
       </svg>
-      <div class="card">
-        <p class="eyebrow">Umeka presents</p>
+      
+      <div class="card s1card">
+        <svg class="titlemark" viewBox="0 0 394 376" aria-hidden="true"><use href="#umekaLock" width="394" height="376"/></svg>
         <p class="big">A Kennel Built to Last</p>
         <div class="rule"></div>
         <p class="sub">A short story about termites, weather, and one very good dog</p>
       </div>
     </section>
-
-    <!-- ============ SCENE 2 — THE WALK HOME ============ -->
-    <section class="scene s2" aria-label="Walking home at sunset">
-      <svg viewBox="0 0 1600 900" role="img" aria-label="A man and his dog walk home at sunset">
-        <defs>
-          <linearGradient id="dusk2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#3A2E5E"/><stop offset="0.5" stop-color="#B4653F"/>
-            <stop offset="1" stop-color="#F2C377"/>
-          </linearGradient>
-        </defs>
-        <rect width="1600" height="900" fill="url(#dusk2)"/>
-        <circle class="sun-set" cx="1250" cy="440" r="96" fill="#FFD98A" opacity="0.95"/>
-        <!-- distant town -->
-        <g fill="#5C3A26" opacity="0.55">
-          <path d="M0 640 h150 v-90 h90 v90 h120 v-140 l70-50 70 50 v140 h130 v-70 h80 v70 h200 v-110 h100 v110 h180 v-60 h90 v60 h320 v120 H0 z"/>
+    <section class="scene s2" aria-label="Walk home">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="Walk home">
+      <defs>
+        
+    <linearGradient id="skin2" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#F2C79D"/><stop offset="0.5" stop-color="#DDA574"/><stop offset="1" stop-color="#B4784A"/>
+    </linearGradient>
+    <linearGradient id="skinD2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BC865A"/><stop offset="1" stop-color="#96663E"/>
+    </linearGradient>
+    <linearGradient id="hair2" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#3E2E1E"/><stop offset="0.55" stop-color="#1F1409"/><stop offset="1" stop-color="#110A04"/>
+    </linearGradient>
+    <linearGradient id="shirt2" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" stop-color="#638055"/><stop offset="0.5" stop-color="#47613F"/><stop offset="1" stop-color="#2E402A"/>
+    </linearGradient>
+    <linearGradient id="shirtD2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A5032"/><stop offset="1" stop-color="#293823"/>
+    </linearGradient>
+    <linearGradient id="trouser2" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0" stop-color="#41506B"/><stop offset="0.55" stop-color="#2D3951"/><stop offset="1" stop-color="#1D2536"/>
+    </linearGradient>
+    <linearGradient id="trouserD2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#27314A"/><stop offset="1" stop-color="#191F2F"/>
+    </linearGradient>
+    <linearGradient id="coat2" x1="0.2" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#9C6A34"/><stop offset="0.4" stop-color="#B57E46"/>
+      <stop offset="0.78" stop-color="#D8AE7C"/><stop offset="1" stop-color="#EBD3AC"/>
+    </linearGradient>
+    <linearGradient id="coatD2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#774C22"/><stop offset="1" stop-color="#96632F"/>
+    </linearGradient>
+    <linearGradient id="muzzle2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B98450"/><stop offset="1" stop-color="#E2C093"/>
+    </linearGradient>
+    <radialGradient id="grshadow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.32"/>
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+        <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3A2E5E"/><stop offset="0.5" stop-color="#B4653F"/>
+          <stop offset="1" stop-color="#F2C377"/>
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#dusk)"/>
+      <circle class="sunset" cx="1250" cy="430" r="96" fill="#FFD98A" opacity="0.95"/>
+      <g fill="#5C3A26" opacity="0.55">
+        <path d="M0 640 h150 v-90 h90 v90 h120 v-140 l70-50 70 50 v140 h130 v-70 h80 v70 h200 v-110 h100 v110
+                 h180 v-60 h90 v60 h320 v120 H0 z"/>
+      </g>
+      <g fill="#2F4630">
+        <ellipse cx="230" cy="586" rx="72" ry="88"/><rect x="220" y="576" width="20" height="116"/>
+        <ellipse cx="1430" cy="598" rx="58" ry="72"/><rect x="1422" y="592" width="17" height="100"/>
+      </g>
+      <rect y="690" width="1600" height="210" fill="#3B2C1E"/>
+      <rect y="690" width="1600" height="14" fill="#4E3A28"/>
+      <g fill="#C8922A" opacity="0.45">
+        <rect x="60" y="800" width="90" height="9" rx="4"/><rect x="290" y="800" width="90" height="9" rx="4"/>
+        <rect x="520" y="800" width="90" height="9" rx="4"/><rect x="750" y="800" width="90" height="9" rx="4"/>
+        <rect x="980" y="800" width="90" height="9" rx="4"/><rect x="1210" y="800" width="90" height="9" rx="4"/>
+      </g>
+      <g class="walkers walking">
+        <g transform="translate(300,760)">
+    <g class="figure man">
+      <ellipse class="contact" cx="2" cy="0" rx="50" ry="8" fill="url(#grshadow2)"/>
+      <g transform="translate(-7,-134)"><g class="joint thigh legF">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouserD2)"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouserD2)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#231A12"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(-11,-206)"><g class="joint upper armF">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirtD2)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirtD2)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skinD2)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skinD2)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skinD2)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+      <g class="bob">
+        <path d="M-24 -146 q24 10 48 0 l2 14 q-26 10 -52 0 z" fill="url(#trouser2)"/>
+        <path d="M-10 -228 h20 l1 14 q-11 6 -21 0 z" fill="url(#skinD2)"/>
+        <path d="M-26 -214 q26 -15 52 -2 l4 38 q4 22 0 40 q-28 12 -57 0 q-4 -20 0 -40 z" fill="url(#shirt2)"/>
+        <path d="M14 -213 q14 4 14 14 l3 30 q2 20 -1 32 q-8 4 -16 5 z" fill="#2E402A" opacity="0.42"/>
+        <path d="M-26 -214 q26 -15 52 -2 l1 9 q-27 -12 -52 0 z" fill="#FFFFFF" opacity="0.09"/>
+        <path d="M-12 -219 q12 11 23 -1 q-2 14 -12 16 q-9 -2 -11 -15 z" fill="#2B3A26"/>
+        <path d="M-25 -170 q27 9 54 -2" stroke="#2B3A26" stroke-width="2" fill="none" opacity="0.45"/>
+        <path d="M-4 -212 l-1 74" stroke="#2B3A26" stroke-width="1.6" fill="none" opacity="0.35"/>
+        <g class="head">
+          <path d="M-17 -248 q-10 0 -10 10 q0 10 11 9 q-3 -9 -1 -19 z" fill="url(#skinD2)"/>
+          <path d="M-22 -243 q-3 4 -1 8 q2 4 5 4" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.7"/>
+          <ellipse cx="2" cy="-246" rx="22" ry="25" fill="url(#skin2)"/>
+          <path d="M-19 -240 q-2 19 10 26 q15 8 24 -7 q5 -9 5 -21 z" fill="url(#skin2)"/>
+          <path d="M-19 -240 q-2 19 10 26 q6 4 12 2 q-14 -7 -18 -19 q-3 -5 -3 -11 z" fill="#A87246" opacity="0.30"/>
+          <path d="M21 -247 q8 5 7 9 q-1 3 -6 3 q-3 0 -4 -1 z" fill="url(#skin2)"/>
+          <path d="M21 -235 q4 2 6 0" stroke="#A87246" stroke-width="1.4" fill="none" opacity="0.55"/>
+          <ellipse cx="15" cy="-243" rx="6.5" ry="4.6" fill="#FBF4EA"/>
+          <circle cx="17" cy="-243" r="3.2" fill="#3D2817"/>
+          <circle cx="17" cy="-243" r="1.4" fill="#0C0703"/>
+          <circle cx="18.3" cy="-244.4" r="1.1" fill="#FFFFFF"/>
+          <path d="M9 -247 q7 -3 13 1" stroke="#8A5C36" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.65"/>
+          <path d="M9 -252 q9 -3 15 1" stroke="#2A1C0F" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M13 -224 q7 3 11 -1" stroke="#7B4A31" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M-2 -224 q9 4 17 0" stroke="#A87246" stroke-width="1.3" fill="none" opacity="0.4"/>
+          <path d="M-3 -232 q10 5 20 1" stroke="#A87246" stroke-width="1.2" fill="none" opacity="0.28"/>
+          <path d="M-22 -249 q1 -26 24 -26 q23 0 25 25 q1 6 -1 10 q-6 -16 -24 -17 q-13 -1 -19 8 q-4 5 -5 9 z" fill="url(#hair2)"/>
+          <path d="M-16 -262 q14 -8 29 -2 q-16 -2 -29 2 z" fill="#4E3924" opacity="0.5"/>
+          <path d="M-22 -245 q-4 9 -2 17 q-5 -6 -3 -15 z" fill="url(#hair2)"/>
+          <path d="M14 -268 q13 -5 19 1 q-11 -2 -19 2 z" fill="url(#hair2)"/>
         </g>
-        <!-- trees -->
-        <g fill="#2F4630">
-          <ellipse cx="230" cy="590" rx="70" ry="86"/><rect x="220" y="580" width="20" height="110"/>
-          <ellipse cx="1430" cy="600" rx="58" ry="72"/><rect x="1422" y="595" width="17" height="95"/>
-        </g>
-        <!-- road -->
-        <rect y="690" width="1600" height="210" fill="#3B2C1E"/>
-        <rect y="690" width="1600" height="14" fill="#4E3A28"/>
-        <g fill="#C8922A" opacity="0.5">
-          <rect x="60" y="790" width="90" height="9" rx="4"/><rect x="290" y="790" width="90" height="9" rx="4"/>
-          <rect x="520" y="790" width="90" height="9" rx="4"/><rect x="750" y="790" width="90" height="9" rx="4"/>
-          <rect x="980" y="790" width="90" height="9" rx="4"/><rect x="1210" y="790" width="90" height="9" rx="4"/>
-        </g>
-
-        <!-- man + dog -->
-        <g class="walkers">
-          <g transform="translate(420,700)">
-            <g class="man-bob">
-              <g class="legA"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#2B3A4A"/></g>
-              <g class="legB"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#22303E"/></g>
-              <rect x="-30" y="-104" width="60" height="106" rx="20" fill="#3D5A3E"/>
-              <g class="armA"><rect x="-8" y="-96" width="16" height="76" rx="8" fill="#355036"/></g>
-              <circle cx="2" cy="-132" r="30" fill="#D9A574"/>
-              <path d="M-30 -134 a30 30 0 0 1 60 0 q-30 -15 -60 0 z" fill="#241A0F"/>
-              <path d="M-26 -128 q-10 8 -2 18" stroke="#241A0F" stroke-width="5" fill="none" stroke-linecap="round"/>
-              <path d="M14 -18 q42 22 74 34" stroke="#C8922A" stroke-width="4" fill="none" stroke-linecap="round"/>
-            </g>
+      </g>
+      <g transform="translate(7,-137)"><g class="joint thigh legN">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouser2)"/><path d="M-3 6 l-2 46" stroke="#1B2233" stroke-width="1.6" fill="none" opacity="0.35"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouser2)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#31261B"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(13,-205)"><g class="joint upper armN">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirt2)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirt2)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skin2)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skin2)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skin2)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+    </g></g>
+        <g transform="translate(520,776) scale(0.82)">
+    <g class="figure dog">
+      <ellipse class="contact" cx="44" cy="0" rx="100" ry="10" fill="url(#grshadow2)"/>
+      <g transform="translate(-70,-120)"><g class="joint dhip legHF">
+      <path d="M-17 0 h34 l-6 34 q-3 12 -5 18 q-11 5 -22 0 q-2 -9 -5 -20 z" fill="url(#coatD2)"/>
+      <g transform="translate(-1,50)"><g class="joint hock">
+        <path d="M-8 0 h16 l-2 34 q-1 8 -2 12 q-6 3 -11 0 q-1 -8 -2 -16 z" fill="url(#coatD2)"/>
+        <path d="M-8 40 q8 4 15 0 l2 6 q7 2 8 6 q1 5 -6 5 h-18 q-4 -4 -3 -9 z" fill="#674117"/>
+      </g></g></g></g>
+      <g transform="translate(54,-118)"><g class="joint dsh legFF">
+      <path d="M-12 0 h24 l-4 32 q-2 10 -3 14 q-8 4 -15 0 q-1 -7 -3 -16 z" fill="url(#coatD2)"/>
+      <g transform="translate(0,46)"><g class="joint pastern">
+        <path d="M-7 0 h14 l-2 28 q0 5 -1 9 q-5 3 -9 0 q-1 -6 -1 -11 z" fill="url(#coatD2)"/>
+        <path d="M-7 33 q7 3 13 0 l2 6 q7 2 7 6 q0 5 -6 5 h-16 q-4 -4 -3 -9 z" fill="#674117"/>
+      </g></g></g></g>
+      <g class="dbody">
+        <g transform="translate(-96,-134)"><g class="joint tail">
+          <path d="M0 0 q-24 -8 -36 -26 q-9 -13 -6 -26 q7 7 13 18 q11 17 32 28 z" fill="url(#coatD2)"/>
+          <path d="M-7 -7 q-17 -9 -25 -24 q11 7 19 15 q7 7 9 9 z" fill="#D8AE7C" opacity="0.35"/>
+        </g></g>
+        <path d="M-98 -126 C -108 -144, -98 -158, -72 -162
+                 C -38 -168, 6 -166, 42 -162
+                 C 66 -159, 82 -148, 88 -132
+                 C 94 -114, 90 -100, 76 -92
+                 C 58 -82, 30 -80, 4 -84
+                 C -22 -88, -50 -86, -66 -96
+                 C -88 -106, -96 -112, -98 -126 Z" fill="url(#coat2)"/>
+        <ellipse cx="-64" cy="-122" rx="36" ry="40" fill="url(#coat2)"/>
+        <path d="M-94 -138 q16 -22 44 -20 q-24 6 -34 22 q-8 14 -6 30 q-8 -14 -4 -32 z" fill="#8A5A2C" opacity="0.26"/>
+        <ellipse cx="58" cy="-126" rx="26" ry="30" fill="url(#coat2)"/>
+        <path d="M76 -140 q14 10 14 26 q0 14 -12 22 q6 -18 2 -30 q-2 -10 -4 -18 z" fill="#EBD3AC" opacity="0.35"/>
+        <path d="M-26 -90 q34 10 64 -6 q-10 16 -34 17 q-22 1 -30 -11 z" fill="#EBD3AC" opacity="0.32"/>
+        <path d="M-72 -160 C -36 -166, 6 -164, 40 -160" stroke="#8A5A2C" stroke-width="3" fill="none" opacity="0.28"/>
+        <path d="M52 -152 q26 -12 44 4 q14 12 12 30 q-2 16 -18 22 q-20 8 -36 -4 q-12 -10 -12 -26 q0 -16 10 -26 z" fill="url(#coat2)"/>
+        <g transform="translate(104,-136) scale(0.92)">
+        <g class="dhead">
+          <path d="M6 -40 q42 -4 64 10 q12 6 11 15 q-1 9 -14 10 l-32 2 q-26 0 -32 -13 q-5 -13 3 -24 z" fill="url(#muzzle2)"/>
+          <path d="M18 -14 q18 4 34 2 q-4 7 -18 7 q-13 -1 -16 -9 z" fill="#8A5A2C" opacity="0.35"/>
+          <path d="M-44 -38 q-6 -30 14 -44 q22 -15 43 -4 q19 10 19 29 q0 13 -8 21 q-10 10 -28 11 q-24 1 -33 -8 q-6 -5 -7 -5 z" fill="url(#coat2)"/>
+          <path d="M-44 -38 q-6 -30 14 -44 q9 -6 19 -8 q-17 13 -23 30 q-5 16 -2 30 q-6 -3 -8 -8 z" fill="#8A5A2C" opacity="0.26"/>
+          <ellipse cx="78" cy="-18" rx="11" ry="8.5" fill="#221812"/>
+          <ellipse cx="74" cy="-21" rx="3.4" ry="2.2" fill="#63523F"/>
+          <path d="M78 -10 q-3 7 -10 8" stroke="#3A2A1E" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M24 -16 q14 11 30 5 q-6 11 -17 11 q-12 -1 -13 -16 z" fill="#54320F"/><path d="M32 -8 q9 8 15 3 q-1 11 -9 11 q-8 -1 -6 -14 z" fill="#C4636B"/>
+          <path d="M-6 -52 q11 -5 20 1 q3 6 -1 10 q-10 6 -19 0 q-3 -6 0 -11 z" fill="#FBF4EA"/>
+          <circle cx="4" cy="-45" r="5.4" fill="#4A2C12"/>
+          <circle cx="4" cy="-45" r="2.3" fill="#0F0904"/>
+          <circle cx="6.2" cy="-47" r="1.8" fill="#FFFFFF"/>
+          
+          <path d="M-12 -60 q11 -4 20 2" stroke="#7E5227" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.7"/>
+          <path d="M-30 -58 q16 -12 36 -6" stroke="#8A5A2C" stroke-width="2.5" fill="none" opacity="0.3"/>
+          
+          <path d="M-42 -18 q14 8 30 8 q-16 6 -28 0 z" fill="#E6CDA6" opacity="0.4"/>
+          <g class="joint ear">
+            <path d="M-20 -66 q-16 -4 -22 14 q-8 22 0 40 q6 13 16 9 q11 -5 11 -26 q0 -22 -5 -37 z" fill="url(#coatD2)"/>
+            <path d="M-22 -56 q-11 0 -15 14 q-5 16 -1 28 q-4 -17 1 -29 q5 -12 15 -13 z" fill="#5E3A16" opacity="0.4"/>
+            <path d="M-16 -60 q7 20 5 38 q-1 12 -5 17 q6 -20 4 -38 q-1 -10 -4 -17 z" fill="#D8AE7C" opacity="0.2"/>
           </g>
-          <g transform="translate(560,760)">
-            <g class="dog-bob">
-              <g class="tail"><path d="M-46 -34 q-30 -22 -14 -52 q10 22 26 40 z" fill="#8B5E34"/></g>
-              <ellipse cx="0" cy="-38" rx="52" ry="32" fill="#8B5E34"/>
-              <g class="dog-legA"><rect x="-34" y="-14" width="16" height="52" rx="8" fill="#7A5029"/></g>
-              <g class="dog-legB"><rect x="18" y="-14" width="16" height="52" rx="8" fill="#7A5029"/></g>
-              <g class="dog-head">
-                <circle cx="52" cy="-62" r="27" fill="#8B5E34"/>
-                <ellipse cx="76" cy="-52" rx="20" ry="14" fill="#A5713F"/>
-                <circle cx="90" cy="-56" r="6" fill="#241A0F"/>
-                <circle cx="58" cy="-70" r="4.5" fill="#241A0F"/>
-                <g class="ear"><path d="M34 -84 q-6 -30 18 -34 q-2 22 4 34 z" fill="#6E4526"/></g>
-              </g>
-            </g>
-          </g>
-        </g>
+        </g></g>
+      </g>
+      <g transform="translate(-54,-124)"><g class="joint dhip legHN">
+      <path d="M-17 0 h34 l-6 34 q-3 12 -5 18 q-11 5 -22 0 q-2 -9 -5 -20 z" fill="url(#coat2)"/>
+      <g transform="translate(-1,50)"><g class="joint hock">
+        <path d="M-8 0 h16 l-2 34 q-1 8 -2 12 q-6 3 -11 0 q-1 -8 -2 -16 z" fill="url(#coat2)"/>
+        <path d="M-8 40 q8 4 15 0 l2 6 q7 2 8 6 q1 5 -6 5 h-18 q-4 -4 -3 -9 z" fill="#7E5227"/>
+      </g></g></g></g>
+      <g transform="translate(68,-120)"><g class="joint dsh legFN">
+      <path d="M-12 0 h24 l-4 32 q-2 10 -3 14 q-8 4 -15 0 q-1 -7 -3 -16 z" fill="url(#coat2)"/>
+      <g transform="translate(0,46)"><g class="joint pastern">
+        <path d="M-7 0 h14 l-2 28 q0 5 -1 9 q-5 3 -9 0 q-1 -6 -1 -11 z" fill="url(#coat2)"/>
+        <path d="M-7 33 q7 3 13 0 l2 6 q7 2 7 6 q0 5 -6 5 h-16 q-4 -4 -3 -9 z" fill="#7E5227"/>
+      </g></g></g></g>
+    </g></g>
+      </g>
       </svg>
       <p class="cap">After a long day, Ravi and Bruno head home.</p>
     </section>
+    <section class="scene s3" aria-label="Termites">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="Termites">
+      <defs>
+        
+    <linearGradient id="skin3" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#F2C79D"/><stop offset="0.5" stop-color="#DDA574"/><stop offset="1" stop-color="#B4784A"/>
+    </linearGradient>
+    <linearGradient id="skinD3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BC865A"/><stop offset="1" stop-color="#96663E"/>
+    </linearGradient>
+    <linearGradient id="hair3" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#3E2E1E"/><stop offset="0.55" stop-color="#1F1409"/><stop offset="1" stop-color="#110A04"/>
+    </linearGradient>
+    <linearGradient id="shirt3" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" stop-color="#638055"/><stop offset="0.5" stop-color="#47613F"/><stop offset="1" stop-color="#2E402A"/>
+    </linearGradient>
+    <linearGradient id="shirtD3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A5032"/><stop offset="1" stop-color="#293823"/>
+    </linearGradient>
+    <linearGradient id="trouser3" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0" stop-color="#41506B"/><stop offset="0.55" stop-color="#2D3951"/><stop offset="1" stop-color="#1D2536"/>
+    </linearGradient>
+    <linearGradient id="trouserD3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#27314A"/><stop offset="1" stop-color="#191F2F"/>
+    </linearGradient>
+    <linearGradient id="coat3" x1="0.2" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#9C6A34"/><stop offset="0.4" stop-color="#B57E46"/>
+      <stop offset="0.78" stop-color="#D8AE7C"/><stop offset="1" stop-color="#EBD3AC"/>
+    </linearGradient>
+    <linearGradient id="coatD3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#774C22"/><stop offset="1" stop-color="#96632F"/>
+    </linearGradient>
+    <linearGradient id="muzzle3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B98450"/><stop offset="1" stop-color="#E2C093"/>
+    </linearGradient>
+    <radialGradient id="grshadow3" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.32"/>
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+        <linearGradient id="daysky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8FBBD9"/><stop offset="1" stop-color="#D9E6EC"/>
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#daysky)"/>
+      <rect x="0" y="120" width="1600" height="520" fill="#EBDFC8"/>
+      <rect x="0" y="120" width="1600" height="26" fill="#C9B894"/>
+      <rect x="1120" y="220" width="230" height="180" rx="8" fill="#9FC0D2" stroke="#B49A6E" stroke-width="10"/>
+      <rect x="1230" y="220" width="10" height="180" fill="#B49A6E"/>
+      <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
+      <rect y="640" width="1600" height="16" fill="#67854B"/>
 
-    <!-- ============ SCENE 3 — TERMITE DAMAGE ============ -->
-    <section class="scene s3" aria-label="The old kennel has been eaten by termites">
-      <svg viewBox="0 0 1600 900" role="img" aria-label="A ruined dog kennel eaten by termites, with a sad dog">
-        <defs>
-          <linearGradient id="daysky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#8FBBD9"/><stop offset="1" stop-color="#D9E6EC"/>
-          </linearGradient>
-        </defs>
-        <rect width="1600" height="900" fill="url(#daysky)"/>
-        <!-- house wall -->
-        <rect x="0" y="120" width="1600" height="520" fill="#EBDFC8"/>
-        <rect x="0" y="120" width="1600" height="26" fill="#C9B894"/>
-        <rect x="1080" y="230" width="230" height="180" rx="8" fill="#9FC0D2" stroke="#B49A6E" stroke-width="10"/>
-        <rect x="1190" y="230" width="10" height="180" fill="#B49A6E"/>
-        <!-- ground -->
-        <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
-        <rect y="640" width="1600" height="16" fill="#67854B"/>
-
-        <!-- wrecked kennel -->
-        <g transform="translate(940,640)"><g class="wreck">
-          <g class="plank-loose"><rect x="-150" y="-92" width="118" height="20" rx="4" fill="#8A6B47"/></g>
-          <path d="M-170 0 L-170 -110 L0 -196 L170 -110 L170 0 Z" fill="#9A7B55"/>
-          <path d="M-190 -104 L0 -212 L190 -104 L170 -86 L0 -186 L-170 -86 Z" fill="#7A5B39"/>
-          <!-- chewed-away lower edges -->
-          <path d="M-170 0 q16 -26 32 -4 q14 -26 30 -4 q16 -22 30 -2 l0 10 h-92 z" fill="#EBDFC8"/>
-          <path d="M78 0 q16 -24 32 -2 q14 -24 30 -2 q16 -20 30 0 l0 4 h-92 z" fill="#EBDFC8"/>
-          <!-- sawdust pile at the base -->
-          <path d="M-176 0 q34 -30 76 -2 q-38 8 -76 2 z" fill="#D9C39A"/>
-          <path d="M96 0 q32 -26 72 -2 q-36 8 -72 2 z" fill="#D9C39A"/>
-          <path d="M-62 0 L-62 -96 q62 -46 124 0 L62 0 Z" fill="#4A3520"/>
-          <!-- holes + rot -->
-          <g fill="#3D2C1A" opacity="0.85">
-            <ellipse cx="-118" cy="-58" rx="22" ry="15"/><ellipse cx="-84" cy="-16" rx="14" ry="10"/>
-            <ellipse cx="118" cy="-70" rx="26" ry="17"/><ellipse cx="96" cy="-26" rx="12" ry="9"/>
-            <ellipse cx="-140" cy="-90" rx="12" ry="9"/><ellipse cx="140" cy="-40" rx="16" ry="11"/>
-            <ellipse cx="20" cy="-150" rx="18" ry="11"/>
-          </g>
-          <g stroke="#6B4A2A" stroke-width="4" opacity="0.7" fill="none">
-            <path d="M-150 -30 q30 -18 58 -4"/><path d="M100 -92 q26 14 46 4"/><path d="M-40 -170 q30 12 58 -2"/>
-          </g>
-          <!-- falling dust -->
-          <g fill="#C9B894">
-            <circle class="dust" cx="-110" cy="-40" r="4"/>
-            <circle class="dust dust-2" cx="122" cy="-58" r="3.5"/>
-            <circle class="dust dust-3" cx="-84" cy="-8" r="3"/>
-            <circle class="dust dust-4" cx="30" cy="-142" r="3.5"/>
-          </g>
-          <!-- termites -->
-          <g transform="translate(-150,-20) scale(1.8)"><g class="termite">
-            <g fill="#B98A5A"><ellipse class="seg" cx="0" cy="0" rx="9" ry="6"/><ellipse cx="-11" cy="0" rx="6" ry="5"/><circle cx="8" cy="0" r="4.5" fill="#8C6134"/></g>
-            <g stroke="#8C6134" stroke-width="2"><path d="M-4 -5 l-4 -6"/><path d="M2 -5 l3 -7"/><path d="M-4 5 l-4 6"/><path d="M2 5 l3 7"/></g>
-          </g></g>
-          <g transform="translate(-164,-98) scale(1.6)"><g class="termite termite-2">
-            <g fill="#B98A5A"><ellipse class="seg" cx="0" cy="0" rx="8" ry="5.5"/><ellipse cx="-10" cy="0" rx="5.5" ry="4.5"/><circle cx="7" cy="0" r="4" fill="#8C6134"/></g>
-          </g></g>
-          <g transform="translate(-146,-146) scale(1.5)"><g class="termite termite-3">
-            <g fill="#B98A5A"><ellipse class="seg" cx="0" cy="0" rx="7.5" ry="5"/><ellipse cx="-9" cy="0" rx="5" ry="4"/><circle cx="6" cy="0" r="3.6" fill="#8C6134"/></g>
-          </g></g>
-        </g></g>
-
-        <!-- man + sad dog -->
-        <g class="walk-in">
-          <g transform="translate(300,700)">
-            <g class="legA"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#2B3A4A"/></g>
-            <g class="legB"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#22303E"/></g>
-            <rect x="-30" y="-104" width="60" height="106" rx="20" fill="#3D5A3E"/>
-            <g class="armA"><rect x="-8" y="-96" width="16" height="76" rx="8" fill="#355036"/></g>
-            <circle cx="2" cy="-132" r="30" fill="#D9A574"/>
-            <path d="M-30 -134 a30 30 0 0 1 60 0 q-30 -15 -60 0 z" fill="#241A0F"/>
-            <path d="M-10 -116 q12 -11 24 0" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
-          </g>
-          <g transform="translate(470,762)">
-            <g class="tail"><path d="M-46 -34 q-30 -22 -14 -52 q10 22 26 40 z" fill="#8B5E34"/></g>
-            <ellipse cx="0" cy="-38" rx="52" ry="32" fill="#8B5E34"/>
-            <g class="dog-legA"><rect x="-34" y="-14" width="16" height="52" rx="8" fill="#7A5029"/></g>
-            <g class="dog-legB"><rect x="18" y="-14" width="16" height="52" rx="8" fill="#7A5029"/></g>
-            <g class="dog-head">
-              <circle cx="52" cy="-62" r="27" fill="#8B5E34"/>
-              <ellipse cx="76" cy="-52" rx="20" ry="14" fill="#A5713F"/>
-              <circle cx="90" cy="-56" r="6" fill="#241A0F"/>
-              <circle cx="58" cy="-70" r="4.5" fill="#241A0F"/>
-              <path d="M46 -40 q12 8 24 0" stroke="#241A0F" stroke-width="3.5" fill="none" stroke-linecap="round" transform="rotate(180 58 -40)"/>
-              <g class="ear"><path d="M34 -84 q-6 -30 18 -34 q-2 22 4 34 z" fill="#6E4526"/></g>
-              <ellipse class="tear" cx="64" cy="-58" rx="5" ry="7" fill="#6FA8CF"/>
-            </g>
-          </g>
+      <g transform="translate(1010,640)"><g class="wreck">
+        <g class="plank"><rect x="-150" y="-92" width="118" height="20" rx="4" fill="#8A6B47"/></g>
+        <path d="M-170 0 L-170 -110 L0 -196 L170 -110 L170 0 Z" fill="#9A7B55"/>
+        <path d="M-190 -104 L0 -212 L190 -104 L170 -86 L0 -186 L-170 -86 Z" fill="#7A5B39"/>
+        <path d="M-170 0 q16 -26 32 -4 q14 -26 30 -4 q16 -22 30 -2 l0 10 h-92 z" fill="#EBDFC8"/>
+        <path d="M78 0 q16 -24 32 -2 q14 -24 30 -2 q16 -20 30 0 l0 4 h-92 z" fill="#EBDFC8"/>
+        <path d="M-62 0 L-62 -96 q62 -46 124 0 L62 0 Z" fill="#4A3520"/>
+        <g fill="#3D2C1A" opacity="0.85">
+          <ellipse cx="-118" cy="-58" rx="22" ry="15"/><ellipse cx="-84" cy="-16" rx="14" ry="10"/>
+          <ellipse cx="118" cy="-70" rx="26" ry="17"/><ellipse cx="96" cy="-26" rx="12" ry="9"/>
+          <ellipse cx="-140" cy="-90" rx="12" ry="9"/><ellipse cx="140" cy="-40" rx="16" ry="11"/>
+          <ellipse cx="20" cy="-150" rx="18" ry="11"/>
         </g>
+        <g stroke="#6B4A2A" stroke-width="4" opacity="0.7" fill="none">
+          <path d="M-150 -30 q30 -18 58 -4"/><path d="M100 -92 q26 14 46 4"/><path d="M-40 -170 q30 12 58 -2"/>
+        </g>
+        <path d="M-176 0 q34 -30 76 -2 q-38 8 -76 2 z" fill="#D9C39A"/>
+        <path d="M96 0 q32 -26 72 -2 q-36 8 -72 2 z" fill="#D9C39A"/>
+        <g fill="#C9B894">
+          <circle class="dust" cx="-110" cy="-40" r="4"/>
+          <circle class="dust d2" cx="122" cy="-58" r="3.5"/>
+          <circle class="dust d3" cx="-84" cy="-8" r="3"/>
+          <circle class="dust d4" cx="30" cy="-142" r="3.5"/>
+        </g>
+        <g transform="translate(-150,-20) scale(1.8)"><g class="termite">
+          <g fill="#B98A5A"><ellipse class="seg" rx="9" ry="6"/><ellipse cx="-11" rx="6" ry="5"/><circle cx="8" r="4.5" fill="#8C6134"/></g>
+          <g stroke="#8C6134" stroke-width="2"><path d="M-4 -5 l-4 -6"/><path d="M2 -5 l3 -7"/><path d="M-4 5 l-4 6"/><path d="M2 5 l3 7"/></g>
+        </g></g>
+        <g transform="translate(-164,-98) scale(1.6)"><g class="termite t2">
+          <g fill="#B98A5A"><ellipse class="seg" rx="8" ry="5.5"/><ellipse cx="-10" rx="5.5" ry="4.5"/><circle cx="7" r="4" fill="#8C6134"/></g>
+        </g></g>
+        <g transform="translate(-146,-146) scale(1.5)"><g class="termite t3">
+          <g fill="#B98A5A"><ellipse class="seg" rx="7.5" ry="5"/><ellipse cx="-9" rx="5" ry="4"/><circle cx="6" r="3.6" fill="#8C6134"/></g>
+        </g></g>
+      </g></g>
+
+      <g class="arrive walking">
+        <g transform="translate(330,780)">
+    <g class="figure man">
+      <ellipse class="contact" cx="2" cy="0" rx="50" ry="8" fill="url(#grshadow3)"/>
+      <g transform="translate(-7,-134)"><g class="joint thigh legF">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouserD3)"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouserD3)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#231A12"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(-11,-206)"><g class="joint upper armF">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirtD3)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirtD3)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skinD3)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skinD3)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skinD3)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+      <g class="bob">
+        <path d="M-24 -146 q24 10 48 0 l2 14 q-26 10 -52 0 z" fill="url(#trouser3)"/>
+        <path d="M-10 -228 h20 l1 14 q-11 6 -21 0 z" fill="url(#skinD3)"/>
+        <path d="M-26 -214 q26 -15 52 -2 l4 38 q4 22 0 40 q-28 12 -57 0 q-4 -20 0 -40 z" fill="url(#shirt3)"/>
+        <path d="M14 -213 q14 4 14 14 l3 30 q2 20 -1 32 q-8 4 -16 5 z" fill="#2E402A" opacity="0.42"/>
+        <path d="M-26 -214 q26 -15 52 -2 l1 9 q-27 -12 -52 0 z" fill="#FFFFFF" opacity="0.09"/>
+        <path d="M-12 -219 q12 11 23 -1 q-2 14 -12 16 q-9 -2 -11 -15 z" fill="#2B3A26"/>
+        <path d="M-25 -170 q27 9 54 -2" stroke="#2B3A26" stroke-width="2" fill="none" opacity="0.45"/>
+        <path d="M-4 -212 l-1 74" stroke="#2B3A26" stroke-width="1.6" fill="none" opacity="0.35"/>
+        <g class="head">
+          <path d="M-17 -248 q-10 0 -10 10 q0 10 11 9 q-3 -9 -1 -19 z" fill="url(#skinD3)"/>
+          <path d="M-22 -243 q-3 4 -1 8 q2 4 5 4" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.7"/>
+          <ellipse cx="2" cy="-246" rx="22" ry="25" fill="url(#skin3)"/>
+          <path d="M-19 -240 q-2 19 10 26 q15 8 24 -7 q5 -9 5 -21 z" fill="url(#skin3)"/>
+          <path d="M-19 -240 q-2 19 10 26 q6 4 12 2 q-14 -7 -18 -19 q-3 -5 -3 -11 z" fill="#A87246" opacity="0.30"/>
+          <path d="M21 -247 q8 5 7 9 q-1 3 -6 3 q-3 0 -4 -1 z" fill="url(#skin3)"/>
+          <path d="M21 -235 q4 2 6 0" stroke="#A87246" stroke-width="1.4" fill="none" opacity="0.55"/>
+          <ellipse cx="15" cy="-243" rx="6.5" ry="4.6" fill="#FBF4EA"/>
+          <circle cx="17" cy="-243" r="3.2" fill="#3D2817"/>
+          <circle cx="17" cy="-243" r="1.4" fill="#0C0703"/>
+          <circle cx="18.3" cy="-244.4" r="1.1" fill="#FFFFFF"/>
+          <path d="M9 -247 q7 -3 13 1" stroke="#8A5C36" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.65"/>
+          <path d="M8 -249 q9 -7 16 0" stroke="#2A1C0F" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M13 -221 q7 -4 11 0" stroke="#7B4A31" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M-2 -224 q9 4 17 0" stroke="#A87246" stroke-width="1.3" fill="none" opacity="0.4"/>
+          <path d="M-3 -232 q10 5 20 1" stroke="#A87246" stroke-width="1.2" fill="none" opacity="0.28"/>
+          <path d="M-22 -249 q1 -26 24 -26 q23 0 25 25 q1 6 -1 10 q-6 -16 -24 -17 q-13 -1 -19 8 q-4 5 -5 9 z" fill="url(#hair3)"/>
+          <path d="M-16 -262 q14 -8 29 -2 q-16 -2 -29 2 z" fill="#4E3924" opacity="0.5"/>
+          <path d="M-22 -245 q-4 9 -2 17 q-5 -6 -3 -15 z" fill="url(#hair3)"/>
+          
+        </g>
+      </g>
+      <g transform="translate(7,-137)"><g class="joint thigh legN">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouser3)"/><path d="M-3 6 l-2 46" stroke="#1B2233" stroke-width="1.6" fill="none" opacity="0.35"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouser3)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#31261B"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(13,-205)"><g class="joint upper armN">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirt3)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirt3)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skin3)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skin3)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skin3)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+    </g></g>
+        <g transform="translate(560,792) scale(0.82)">
+    <g class="figure dog">
+      <ellipse class="contact" cx="44" cy="0" rx="100" ry="10" fill="url(#grshadow3)"/>
+      <g transform="translate(-70,-120)"><g class="joint dhip legHF">
+      <path d="M-17 0 h34 l-6 34 q-3 12 -5 18 q-11 5 -22 0 q-2 -9 -5 -20 z" fill="url(#coatD3)"/>
+      <g transform="translate(-1,50)"><g class="joint hock">
+        <path d="M-8 0 h16 l-2 34 q-1 8 -2 12 q-6 3 -11 0 q-1 -8 -2 -16 z" fill="url(#coatD3)"/>
+        <path d="M-8 40 q8 4 15 0 l2 6 q7 2 8 6 q1 5 -6 5 h-18 q-4 -4 -3 -9 z" fill="#674117"/>
+      </g></g></g></g>
+      <g transform="translate(54,-118)"><g class="joint dsh legFF">
+      <path d="M-12 0 h24 l-4 32 q-2 10 -3 14 q-8 4 -15 0 q-1 -7 -3 -16 z" fill="url(#coatD3)"/>
+      <g transform="translate(0,46)"><g class="joint pastern">
+        <path d="M-7 0 h14 l-2 28 q0 5 -1 9 q-5 3 -9 0 q-1 -6 -1 -11 z" fill="url(#coatD3)"/>
+        <path d="M-7 33 q7 3 13 0 l2 6 q7 2 7 6 q0 5 -6 5 h-16 q-4 -4 -3 -9 z" fill="#674117"/>
+      </g></g></g></g>
+      <g class="dbody">
+        <g transform="translate(-96,-134)"><g class="joint tail">
+          <path d="M0 0 q-24 -8 -36 -26 q-9 -13 -6 -26 q7 7 13 18 q11 17 32 28 z" fill="url(#coatD3)"/>
+          <path d="M-7 -7 q-17 -9 -25 -24 q11 7 19 15 q7 7 9 9 z" fill="#D8AE7C" opacity="0.35"/>
+        </g></g>
+        <path d="M-98 -126 C -108 -144, -98 -158, -72 -162
+                 C -38 -168, 6 -166, 42 -162
+                 C 66 -159, 82 -148, 88 -132
+                 C 94 -114, 90 -100, 76 -92
+                 C 58 -82, 30 -80, 4 -84
+                 C -22 -88, -50 -86, -66 -96
+                 C -88 -106, -96 -112, -98 -126 Z" fill="url(#coat3)"/>
+        <ellipse cx="-64" cy="-122" rx="36" ry="40" fill="url(#coat3)"/>
+        <path d="M-94 -138 q16 -22 44 -20 q-24 6 -34 22 q-8 14 -6 30 q-8 -14 -4 -32 z" fill="#8A5A2C" opacity="0.26"/>
+        <ellipse cx="58" cy="-126" rx="26" ry="30" fill="url(#coat3)"/>
+        <path d="M76 -140 q14 10 14 26 q0 14 -12 22 q6 -18 2 -30 q-2 -10 -4 -18 z" fill="#EBD3AC" opacity="0.35"/>
+        <path d="M-26 -90 q34 10 64 -6 q-10 16 -34 17 q-22 1 -30 -11 z" fill="#EBD3AC" opacity="0.32"/>
+        <path d="M-72 -160 C -36 -166, 6 -164, 40 -160" stroke="#8A5A2C" stroke-width="3" fill="none" opacity="0.28"/>
+        <path d="M52 -152 q26 -12 44 4 q14 12 12 30 q-2 16 -18 22 q-20 8 -36 -4 q-12 -10 -12 -26 q0 -16 10 -26 z" fill="url(#coat3)"/>
+        <g transform="translate(104,-136) scale(0.92)">
+        <g class="dhead">
+          <path d="M6 -40 q42 -4 64 10 q12 6 11 15 q-1 9 -14 10 l-32 2 q-26 0 -32 -13 q-5 -13 3 -24 z" fill="url(#muzzle3)"/>
+          <path d="M18 -14 q18 4 34 2 q-4 7 -18 7 q-13 -1 -16 -9 z" fill="#8A5A2C" opacity="0.35"/>
+          <path d="M-44 -38 q-6 -30 14 -44 q22 -15 43 -4 q19 10 19 29 q0 13 -8 21 q-10 10 -28 11 q-24 1 -33 -8 q-6 -5 -7 -5 z" fill="url(#coat3)"/>
+          <path d="M-44 -38 q-6 -30 14 -44 q9 -6 19 -8 q-17 13 -23 30 q-5 16 -2 30 q-6 -3 -8 -8 z" fill="#8A5A2C" opacity="0.26"/>
+          <ellipse cx="78" cy="-18" rx="11" ry="8.5" fill="#221812"/>
+          <ellipse cx="74" cy="-21" rx="3.4" ry="2.2" fill="#63523F"/>
+          <path d="M78 -10 q-3 7 -10 8" stroke="#3A2A1E" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M30 -18 q-11 5 -19 -1" stroke="#54320F" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M-6 -52 q11 -5 20 1 q3 6 -1 10 q-10 6 -19 0 q-3 -6 0 -11 z" fill="#FBF4EA"/>
+          <circle cx="4" cy="-45" r="5.4" fill="#4A2C12"/>
+          <circle cx="4" cy="-45" r="2.3" fill="#0F0904"/>
+          <circle cx="6.2" cy="-47" r="1.8" fill="#FFFFFF"/>
+          <path d="M-6 -47 q10 -6 19 -1" stroke="#7E5227" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M-12 -60 q11 -4 20 2" stroke="#7E5227" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.7"/>
+          <path d="M-30 -58 q16 -12 36 -6" stroke="#8A5A2C" stroke-width="2.5" fill="none" opacity="0.3"/>
+          <ellipse class="teardrop" cx="0" cy="-32" rx="4.5" ry="6" fill="#8FC3E4" opacity="0.92"/>
+          <path d="M-42 -18 q14 8 30 8 q-16 6 -28 0 z" fill="#E6CDA6" opacity="0.4"/>
+          <g class="joint ear">
+            <path d="M-20 -66 q-16 -4 -22 14 q-8 22 0 40 q6 13 16 9 q11 -5 11 -26 q0 -22 -5 -37 z" fill="url(#coatD3)"/>
+            <path d="M-22 -56 q-11 0 -15 14 q-5 16 -1 28 q-4 -17 1 -29 q5 -12 15 -13 z" fill="#5E3A16" opacity="0.4"/>
+            <path d="M-16 -60 q7 20 5 38 q-1 12 -5 17 q6 -20 4 -38 q-1 -10 -4 -17 z" fill="#D8AE7C" opacity="0.2"/>
+          </g>
+        </g></g>
+      </g>
+      <g transform="translate(-54,-124)"><g class="joint dhip legHN">
+      <path d="M-17 0 h34 l-6 34 q-3 12 -5 18 q-11 5 -22 0 q-2 -9 -5 -20 z" fill="url(#coat3)"/>
+      <g transform="translate(-1,50)"><g class="joint hock">
+        <path d="M-8 0 h16 l-2 34 q-1 8 -2 12 q-6 3 -11 0 q-1 -8 -2 -16 z" fill="url(#coat3)"/>
+        <path d="M-8 40 q8 4 15 0 l2 6 q7 2 8 6 q1 5 -6 5 h-18 q-4 -4 -3 -9 z" fill="#7E5227"/>
+      </g></g></g></g>
+      <g transform="translate(68,-120)"><g class="joint dsh legFN">
+      <path d="M-12 0 h24 l-4 32 q-2 10 -3 14 q-8 4 -15 0 q-1 -7 -3 -16 z" fill="url(#coat3)"/>
+      <g transform="translate(0,46)"><g class="joint pastern">
+        <path d="M-7 0 h14 l-2 28 q0 5 -1 9 q-5 3 -9 0 q-1 -6 -1 -11 z" fill="url(#coat3)"/>
+        <path d="M-7 33 q7 3 13 0 l2 6 q7 2 7 6 q0 5 -6 5 h-16 q-4 -4 -3 -9 z" fill="#7E5227"/>
+      </g></g></g></g>
+    </g></g>
+      </g>
       </svg>
       <p class="cap">Bruno's old kennel had been hollowed out by termites.</p>
     </section>
-
-    <!-- ============ SCENE 4 — THE UMEKA SHOP ============ -->
-    <section class="scene s4" aria-label="Buying Umeka plywood">
-      <svg viewBox="0 0 1600 900" role="img" aria-label="The owner buys a sheet of Umeka plywood from the dealer">
-        <rect width="1600" height="900" fill="#E4D8C0"/>
-        <rect y="700" width="1600" height="200" fill="#9C8E76"/>
-        <rect y="700" width="1600" height="12" fill="#8A7C66"/>
-        <!-- storefront -->
-        <rect x="120" y="120" width="1360" height="580" fill="#F5EDDD"/>
-        <rect x="120" y="120" width="1360" height="90" fill="#6B3F1A"/>
-        <text x="800" y="182" text-anchor="middle" font-family="Georgia, serif" font-size="56" fill="#E8B84B" letter-spacing="10">UMEKA</text>
-        <text x="800" y="238" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#6B3F1A" letter-spacing="6">PLYWOOD · BLOCK BOARD · FLUSH DOORS</text>
-        <!-- awning -->
-        <g class="awning-l">
-          <path d="M120 260 h1360 v56 l-60 34 H180 l-60 -34 z" fill="#C8922A"/>
-          <g fill="#FAF5EC">
-            <path d="M180 260 h100 v90 h-100 z" opacity="0.5"/><path d="M380 260 h100 v90 h-100 z" opacity="0.5"/>
-            <path d="M580 260 h100 v90 h-100 z" opacity="0.5"/><path d="M780 260 h100 v90 h-100 z" opacity="0.5"/>
-            <path d="M980 260 h100 v90 h-100 z" opacity="0.5"/><path d="M1180 260 h100 v90 h-100 z" opacity="0.5"/>
-          </g>
-        </g>
-        <!-- stacked sheets -->
-        <g>
-          <rect x="1120" y="620" width="380" height="26" rx="4" fill="#B98A5A"/>
-          <rect x="1120" y="586" width="380" height="26" rx="4" fill="#C69A6A"/>
-          <rect x="1120" y="552" width="380" height="26" rx="4" fill="#B98A5A"/>
-          <rect x="1120" y="518" width="380" height="26" rx="4" fill="#C69A6A"/>
-        </g>
-        <!-- dealer -->
-        <g transform="translate(1030,700)">
-          <rect x="-24" y="-6" width="20" height="80" rx="10" fill="#4A3520"/>
-          <rect x="6" y="-6" width="20" height="80" rx="10" fill="#3D2C1A"/>
-          <rect x="-28" y="-100" width="56" height="102" rx="19" fill="#8B5E34"/>
-          <rect x="24" y="-92" width="15" height="70" rx="7" fill="#7A5029" transform="rotate(-22 30 -88)"/>
-          <circle cx="0" cy="-122" r="26" fill="#D9A574"/>
-          <path d="M-26 -124 a26 26 0 0 1 52 0 q-26 -13 -52 0 z" fill="#3B2A18"/>
-          <path d="M-12 -114 q12 8 24 0" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
-        </g>
-        <!-- the sheet being bought -->
-        <defs>
-          <clipPath id="sheetClip"><rect x="-190" y="-70" width="380" height="150" rx="8"/></clipPath>
-        </defs>
-        <g class="sheet-buy">
-          <g transform="translate(1160,486)">
-            <rect x="-190" y="-70" width="380" height="150" rx="8" fill="#D2A46E" stroke="#8C6134" stroke-width="6"/>
-            <g stroke="#B8895A" stroke-width="4" opacity="0.7">
-              <path d="M-190 -34 h380"/><path d="M-190 4 h380"/><path d="M-190 42 h380"/>
-            </g>
-            <rect x="-190" y="-70" width="380" height="18" fill="#E4BE8A"/>
-            <circle cx="0" cy="6" r="44" fill="#6B3F1A"/>
-            <text x="0" y="16" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#E8B84B" letter-spacing="2">UMEKA</text>
-            <g clip-path="url(#sheetClip)"><g class="shine"><rect x="-260" y="-90" width="70" height="190" fill="#FFF6E0"/></g></g>
-          </g>
-        </g>
-        <!-- buyer -->
-        <g class="shopper">
-          <g transform="translate(360,700)">
-            <g class="legA"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#2B3A4A"/></g>
-            <g class="legB"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#22303E"/></g>
-            <rect x="-30" y="-104" width="60" height="106" rx="20" fill="#3D5A3E"/>
-            <rect x="16" y="-96" width="16" height="76" rx="8" fill="#355036" transform="rotate(-38 24 -90)"/>
-            <circle cx="2" cy="-132" r="30" fill="#D9A574"/>
-            <path d="M-30 -134 a30 30 0 0 1 60 0 q-30 -15 -60 0 z" fill="#241A0F"/>
-            <path d="M-10 -120 q12 -10 24 0" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
-          </g>
-        </g>
+    <section class="scene s4" aria-label="The shop">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="The shop">
+      <defs>
+        
+    <linearGradient id="skin4" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#F2C79D"/><stop offset="0.5" stop-color="#DDA574"/><stop offset="1" stop-color="#B4784A"/>
+    </linearGradient>
+    <linearGradient id="skinD4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BC865A"/><stop offset="1" stop-color="#96663E"/>
+    </linearGradient>
+    <linearGradient id="hair4" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#3E2E1E"/><stop offset="0.55" stop-color="#1F1409"/><stop offset="1" stop-color="#110A04"/>
+    </linearGradient>
+    <linearGradient id="shirt4" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" stop-color="#638055"/><stop offset="0.5" stop-color="#47613F"/><stop offset="1" stop-color="#2E402A"/>
+    </linearGradient>
+    <linearGradient id="shirtD4" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A5032"/><stop offset="1" stop-color="#293823"/>
+    </linearGradient>
+    <linearGradient id="trouser4" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0" stop-color="#41506B"/><stop offset="0.55" stop-color="#2D3951"/><stop offset="1" stop-color="#1D2536"/>
+    </linearGradient>
+    <linearGradient id="trouserD4" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#27314A"/><stop offset="1" stop-color="#191F2F"/>
+    </linearGradient>
+    <linearGradient id="coat4" x1="0.2" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#9C6A34"/><stop offset="0.4" stop-color="#B57E46"/>
+      <stop offset="0.78" stop-color="#D8AE7C"/><stop offset="1" stop-color="#EBD3AC"/>
+    </linearGradient>
+    <linearGradient id="coatD4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#774C22"/><stop offset="1" stop-color="#96632F"/>
+    </linearGradient>
+    <linearGradient id="muzzle4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B98450"/><stop offset="1" stop-color="#E2C093"/>
+    </linearGradient>
+    <radialGradient id="grshadow4" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.32"/>
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+        <clipPath id="sheetClip"><rect x="-190" y="-70" width="380" height="150" rx="8"/></clipPath>
+      </defs>
+      <rect width="1600" height="900" fill="#E4D8C0"/>
+      <rect y="700" width="1600" height="200" fill="#9C8E76"/>
+      <rect y="700" width="1600" height="12" fill="#8A7C66"/>
+      <rect x="120" y="90" width="1360" height="610" fill="#F5EDDD"/>
+      <rect x="120" y="90" width="1360" height="128" fill="#6B3F1A"/>
+      <svg class="signmark" x="188" y="104" width="100" height="100" viewBox="-140 -140 280 280">
+        <use href="#umekaMark" x="-140" y="-140" width="280" height="280"/>
       </svg>
-      <div class="stamp">Umeka BWP · Termite &amp; Borer Proof</div>
-      <p class="cap">So Ravi went out and bought one sheet of Umeka plywood.</p>
-    </section>
-
-    <!-- ============ SCENE 5 — THE BUILD ============ -->
-    <section class="scene s5" aria-label="Building the new kennel">
-      <svg viewBox="0 0 1600 900" role="img" aria-label="Umeka plywood panels assembling into a new kennel">
-        <rect width="1600" height="900" fill="#DCE7EC"/>
-        <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
-        <rect y="640" width="1600" height="16" fill="#67854B"/>
-        <g opacity="0.25" fill="#FFFFFF">
-          <ellipse cx="300" cy="180" rx="120" ry="46"/><ellipse cx="1280" cy="140" rx="150" ry="52"/>
+      <svg x="330" y="128" width="360" height="68" viewBox="-6 -6 406 76">
+        <use href="#umekaWord" x="-6" y="-6" width="406" height="76"/>
+      </svg>
+      <text x="1160" y="176" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#E8B84B" letter-spacing="4">EST. 2001</text>
+      <text x="800" y="256" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#6B3F1A" letter-spacing="6">PLYWOOD · BLOCK BOARD · FLUSH DOORS</text>
+      <g class="awning">
+        <path d="M120 280 h1360 v56 l-60 34 H180 l-60 -34 z" fill="#C8922A"/>
+        <g fill="#FAF5EC" opacity="0.5">
+          <path d="M180 280 h100 v90 h-100 z"/><path d="M380 280 h100 v90 h-100 z"/>
+          <path d="M580 280 h100 v90 h-100 z"/><path d="M780 280 h100 v90 h-100 z"/>
+          <path d="M980 280 h100 v90 h-100 z"/><path d="M1180 280 h100 v90 h-100 z"/>
         </g>
-
-        <g transform="translate(880,640)">
-          <!-- assembled kennel from Umeka panels -->
-          <g class="panel p1"><rect x="-190" y="-200" width="380" height="200" rx="8" fill="#C69A6A" stroke="#8C6134" stroke-width="6"/></g>
-          <g class="panel p2"><path d="M-196 -198 L0 -308 L196 -198 Z" fill="#D2A46E" stroke="#8C6134" stroke-width="6" stroke-linejoin="round"/></g>
-          <g class="panel p3"><rect x="-186" y="-196" width="58" height="192" rx="4" fill="#BE8F5F"/></g>
-          <g class="panel p4"><rect x="128" y="-196" width="58" height="192" rx="4" fill="#BE8F5F"/></g>
-          <g class="panel p5"><path d="M-214 -196 L0 -320 L214 -196 L190 -172 L0 -278 L-190 -172 Z" fill="#8C6134"/></g>
-          <g class="panel p6"><path d="M-72 0 L-72 -110 q72 -56 144 0 L72 0 Z" fill="#4A3520"/></g>
-
-          <!-- hammer + taps -->
-          <g class="builder">
-            <g transform="translate(-330,0)">
-              <g class="legA"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#2B3A4A"/></g>
-              <g class="legB"><rect x="-11" y="-4" width="22" height="86" rx="11" fill="#22303E"/></g>
-              <rect x="-30" y="-104" width="60" height="106" rx="20" fill="#3D5A3E"/>
-              <circle cx="2" cy="-132" r="30" fill="#D9A574"/>
-              <path d="M-30 -134 a30 30 0 0 1 60 0 q-30 -15 -60 0 z" fill="#241A0F"/>
-              <path d="M-10 -120 q12 -10 24 0" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
-              <g transform="translate(26,-72)"><g class="hammer">
-                <rect x="0" y="-6" width="94" height="13" rx="6" fill="#8C6134"/>
-                <rect x="88" y="-26" width="34" height="52" rx="6" fill="#5C6672"/>
-              </g></g>
-            </g>
-            <g transform="translate(-172,-104)"><g class="tap" stroke="#C8922A" stroke-width="6" fill="none" stroke-linecap="round">
-              <path d="M-22 -22 l-16 -16"/><path d="M22 -22 l16 -16"/><path d="M0 -30 v-22"/>
-            </g></g>
-            <g fill="#E4BE8A">
-              <circle class="chip" cx="-172" cy="-98" r="5"/>
-              <circle class="chip chip-2" cx="-172" cy="-98" r="4"/>
-              <circle class="chip chip-3" cx="-172" cy="-98" r="4.5"/>
-            </g>
+      </g>
+      <g>
+        <rect x="1120" y="620" width="380" height="26" rx="4" fill="#B98A5A"/>
+        <rect x="1120" y="586" width="380" height="26" rx="4" fill="#C69A6A"/>
+        <rect x="1120" y="552" width="380" height="26" rx="4" fill="#B98A5A"/>
+        <rect x="1120" y="518" width="380" height="26" rx="4" fill="#C69A6A"/>
+      </g>
+      <g transform="translate(1330,700) scale(0.92)">
+    <g class="figure man">
+      <ellipse class="contact" cx="2" cy="0" rx="50" ry="8" fill="url(#grshadow4)"/>
+      <g transform="translate(-7,-134)"><g class="joint thigh legF">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouserD4)"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouserD4)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#231A12"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(-11,-206)"><g class="joint upper armF">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirtD4)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirtD4)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skinD4)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skinD4)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skinD4)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+      <g class="bob">
+        <path d="M-24 -146 q24 10 48 0 l2 14 q-26 10 -52 0 z" fill="url(#trouser4)"/>
+        <path d="M-10 -228 h20 l1 14 q-11 6 -21 0 z" fill="url(#skinD4)"/>
+        <path d="M-26 -214 q26 -15 52 -2 l4 38 q4 22 0 40 q-28 12 -57 0 q-4 -20 0 -40 z" fill="url(#shirt4)"/>
+        <path d="M14 -213 q14 4 14 14 l3 30 q2 20 -1 32 q-8 4 -16 5 z" fill="#2E402A" opacity="0.42"/>
+        <path d="M-26 -214 q26 -15 52 -2 l1 9 q-27 -12 -52 0 z" fill="#FFFFFF" opacity="0.09"/>
+        <path d="M-12 -219 q12 11 23 -1 q-2 14 -12 16 q-9 -2 -11 -15 z" fill="#2B3A26"/>
+        <path d="M-25 -170 q27 9 54 -2" stroke="#2B3A26" stroke-width="2" fill="none" opacity="0.45"/>
+        <path d="M-4 -212 l-1 74" stroke="#2B3A26" stroke-width="1.6" fill="none" opacity="0.35"/>
+        <g class="head">
+          <path d="M-17 -248 q-10 0 -10 10 q0 10 11 9 q-3 -9 -1 -19 z" fill="url(#skinD4)"/>
+          <path d="M-22 -243 q-3 4 -1 8 q2 4 5 4" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.7"/>
+          <ellipse cx="2" cy="-246" rx="22" ry="25" fill="url(#skin4)"/>
+          <path d="M-19 -240 q-2 19 10 26 q15 8 24 -7 q5 -9 5 -21 z" fill="url(#skin4)"/>
+          <path d="M-19 -240 q-2 19 10 26 q6 4 12 2 q-14 -7 -18 -19 q-3 -5 -3 -11 z" fill="#A87246" opacity="0.30"/>
+          <path d="M21 -247 q8 5 7 9 q-1 3 -6 3 q-3 0 -4 -1 z" fill="url(#skin4)"/>
+          <path d="M21 -235 q4 2 6 0" stroke="#A87246" stroke-width="1.4" fill="none" opacity="0.55"/>
+          <ellipse cx="15" cy="-243" rx="6.5" ry="4.6" fill="#FBF4EA"/>
+          <circle cx="17" cy="-243" r="3.2" fill="#3D2817"/>
+          <circle cx="17" cy="-243" r="1.4" fill="#0C0703"/>
+          <circle cx="18.3" cy="-244.4" r="1.1" fill="#FFFFFF"/>
+          <path d="M9 -247 q7 -3 13 1" stroke="#8A5C36" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.65"/>
+          <path d="M9 -253 q9 -4 15 1" stroke="#2A1C0F" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M11 -225 q8 8 15 -2" stroke="#7B4A31" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M13 -221 q7 3 10 -1" stroke="#C98F6A" stroke-width="1.4" fill="none" opacity="0.6"/>
+          <path d="M-2 -224 q9 4 17 0" stroke="#A87246" stroke-width="1.3" fill="none" opacity="0.4"/>
+          <path d="M-3 -232 q10 5 20 1" stroke="#A87246" stroke-width="1.2" fill="none" opacity="0.28"/>
+          <path d="M-22 -249 q1 -26 24 -26 q23 0 25 25 q1 6 -1 10 q-6 -16 -24 -17 q-13 -1 -19 8 q-4 5 -5 9 z" fill="url(#hair4)"/>
+          <path d="M-16 -262 q14 -8 29 -2 q-16 -2 -29 2 z" fill="#4E3924" opacity="0.5"/>
+          <path d="M-22 -245 q-4 9 -2 17 q-5 -6 -3 -15 z" fill="url(#hair4)"/>
+          
+        </g>
+      </g>
+      <g transform="translate(7,-137)"><g class="joint thigh legN">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouser4)"/><path d="M-3 6 l-2 46" stroke="#1B2233" stroke-width="1.6" fill="none" opacity="0.35"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouser4)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#31261B"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(13,-205)"><g class="joint upper armN">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirt4)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirt4)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skin4)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skin4)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skin4)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+    </g></g>
+      <g class="sheet">
+        <g transform="translate(1160,486)">
+          <rect x="-190" y="-70" width="380" height="150" rx="8" fill="#D2A46E" stroke="#8C6134" stroke-width="6"/>
+          <g stroke="#B8895A" stroke-width="4" opacity="0.7">
+            <path d="M-190 -34 h380"/><path d="M-190 4 h380"/><path d="M-190 42 h380"/>
+          </g>
+          <rect x="-190" y="-70" width="380" height="18" fill="#E4BE8A"/>
+          <svg class="sheetmark" x="-52" y="-46" width="104" height="104" viewBox="-140 -140 280 280">
+            <use href="#umekaMark" x="-140" y="-140" width="280" height="280"/>
+          </svg>
+          <g clip-path="url(#sheetClip)"><g class="shine"><rect x="-260" y="-90" width="70" height="190" fill="#FFF6E0"/></g></g>
+        </g>
+      </g>
+      <g class="shopper walking">
+        <g transform="translate(360,760)">
+    <g class="figure man">
+      <ellipse class="contact" cx="2" cy="0" rx="50" ry="8" fill="url(#grshadow4)"/>
+      <g transform="translate(-7,-134)"><g class="joint thigh legF">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouserD4)"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouserD4)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#231A12"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(-11,-206)"><g class="joint upper armF">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirtD4)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirtD4)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skinD4)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skinD4)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skinD4)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+      <g class="bob">
+        <path d="M-24 -146 q24 10 48 0 l2 14 q-26 10 -52 0 z" fill="url(#trouser4)"/>
+        <path d="M-10 -228 h20 l1 14 q-11 6 -21 0 z" fill="url(#skinD4)"/>
+        <path d="M-26 -214 q26 -15 52 -2 l4 38 q4 22 0 40 q-28 12 -57 0 q-4 -20 0 -40 z" fill="url(#shirt4)"/>
+        <path d="M14 -213 q14 4 14 14 l3 30 q2 20 -1 32 q-8 4 -16 5 z" fill="#2E402A" opacity="0.42"/>
+        <path d="M-26 -214 q26 -15 52 -2 l1 9 q-27 -12 -52 0 z" fill="#FFFFFF" opacity="0.09"/>
+        <path d="M-12 -219 q12 11 23 -1 q-2 14 -12 16 q-9 -2 -11 -15 z" fill="#2B3A26"/>
+        <path d="M-25 -170 q27 9 54 -2" stroke="#2B3A26" stroke-width="2" fill="none" opacity="0.45"/>
+        <path d="M-4 -212 l-1 74" stroke="#2B3A26" stroke-width="1.6" fill="none" opacity="0.35"/>
+        <g class="head">
+          <path d="M-17 -248 q-10 0 -10 10 q0 10 11 9 q-3 -9 -1 -19 z" fill="url(#skinD4)"/>
+          <path d="M-22 -243 q-3 4 -1 8 q2 4 5 4" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.7"/>
+          <ellipse cx="2" cy="-246" rx="22" ry="25" fill="url(#skin4)"/>
+          <path d="M-19 -240 q-2 19 10 26 q15 8 24 -7 q5 -9 5 -21 z" fill="url(#skin4)"/>
+          <path d="M-19 -240 q-2 19 10 26 q6 4 12 2 q-14 -7 -18 -19 q-3 -5 -3 -11 z" fill="#A87246" opacity="0.30"/>
+          <path d="M21 -247 q8 5 7 9 q-1 3 -6 3 q-3 0 -4 -1 z" fill="url(#skin4)"/>
+          <path d="M21 -235 q4 2 6 0" stroke="#A87246" stroke-width="1.4" fill="none" opacity="0.55"/>
+          <ellipse cx="15" cy="-243" rx="6.5" ry="4.6" fill="#FBF4EA"/>
+          <circle cx="17" cy="-243" r="3.2" fill="#3D2817"/>
+          <circle cx="17" cy="-243" r="1.4" fill="#0C0703"/>
+          <circle cx="18.3" cy="-244.4" r="1.1" fill="#FFFFFF"/>
+          <path d="M9 -247 q7 -3 13 1" stroke="#8A5C36" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.65"/>
+          <path d="M9 -252 q9 -3 15 1" stroke="#2A1C0F" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M13 -224 q7 3 11 -1" stroke="#7B4A31" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M-2 -224 q9 4 17 0" stroke="#A87246" stroke-width="1.3" fill="none" opacity="0.4"/>
+          <path d="M-3 -232 q10 5 20 1" stroke="#A87246" stroke-width="1.2" fill="none" opacity="0.28"/>
+          <path d="M-22 -249 q1 -26 24 -26 q23 0 25 25 q1 6 -1 10 q-6 -16 -24 -17 q-13 -1 -19 8 q-4 5 -5 9 z" fill="url(#hair4)"/>
+          <path d="M-16 -262 q14 -8 29 -2 q-16 -2 -29 2 z" fill="#4E3924" opacity="0.5"/>
+          <path d="M-22 -245 q-4 9 -2 17 q-5 -6 -3 -15 z" fill="url(#hair4)"/>
+          
+        </g>
+      </g>
+      <g transform="translate(7,-137)"><g class="joint thigh legN">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouser4)"/><path d="M-3 6 l-2 46" stroke="#1B2233" stroke-width="1.6" fill="none" opacity="0.35"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouser4)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#31261B"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(13,-205)"><g class="joint upper armN">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirt4)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirt4)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skin4)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skin4)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skin4)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+    </g></g>
+      </g>
+      </svg>
+      <div class="stamp">Umeka BWP · Termite &amp; Borer Proof</div><p class="cap">So Ravi went out and bought one sheet of Umeka plywood.</p>
+    </section>
+    <section class="scene s5" aria-label="The build">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="The build">
+      <defs>
+    <linearGradient id="skin5" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#F2C79D"/><stop offset="0.5" stop-color="#DDA574"/><stop offset="1" stop-color="#B4784A"/>
+    </linearGradient>
+    <linearGradient id="skinD5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BC865A"/><stop offset="1" stop-color="#96663E"/>
+    </linearGradient>
+    <linearGradient id="hair5" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#3E2E1E"/><stop offset="0.55" stop-color="#1F1409"/><stop offset="1" stop-color="#110A04"/>
+    </linearGradient>
+    <linearGradient id="shirt5" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" stop-color="#638055"/><stop offset="0.5" stop-color="#47613F"/><stop offset="1" stop-color="#2E402A"/>
+    </linearGradient>
+    <linearGradient id="shirtD5" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A5032"/><stop offset="1" stop-color="#293823"/>
+    </linearGradient>
+    <linearGradient id="trouser5" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0" stop-color="#41506B"/><stop offset="0.55" stop-color="#2D3951"/><stop offset="1" stop-color="#1D2536"/>
+    </linearGradient>
+    <linearGradient id="trouserD5" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#27314A"/><stop offset="1" stop-color="#191F2F"/>
+    </linearGradient>
+    <linearGradient id="coat5" x1="0.2" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#9C6A34"/><stop offset="0.4" stop-color="#B57E46"/>
+      <stop offset="0.78" stop-color="#D8AE7C"/><stop offset="1" stop-color="#EBD3AC"/>
+    </linearGradient>
+    <linearGradient id="coatD5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#774C22"/><stop offset="1" stop-color="#96632F"/>
+    </linearGradient>
+    <linearGradient id="muzzle5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B98450"/><stop offset="1" stop-color="#E2C093"/>
+    </linearGradient>
+    <radialGradient id="grshadow5" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.32"/>
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient></defs>
+      <rect width="1600" height="900" fill="#DCE7EC"/>
+      <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
+      <rect y="640" width="1600" height="16" fill="#67854B"/>
+      <g opacity="0.25" fill="#FFFFFF">
+        <ellipse cx="300" cy="180" rx="120" ry="46"/><ellipse cx="1280" cy="140" rx="150" ry="52"/>
+      </g>
+      <g transform="translate(960,640)">
+        <g class="panel p1"><rect x="-190" y="-200" width="380" height="200" rx="8" fill="#C69A6A" stroke="#8C6134" stroke-width="6"/></g>
+        <g class="panel p2"><path d="M-196 -198 L0 -308 L196 -198 Z" fill="#D2A46E" stroke="#8C6134" stroke-width="6" stroke-linejoin="round"/></g>
+        <g class="panel p3"><rect x="-186" y="-196" width="58" height="192" rx="4" fill="#BE8F5F"/></g>
+        <g class="panel p4"><rect x="128" y="-196" width="58" height="192" rx="4" fill="#BE8F5F"/></g>
+        <g class="panel p5"><path d="M-214 -196 L0 -320 L214 -196 L190 -172 L0 -278 L-190 -172 Z" fill="#8C6134"/></g>
+        <g class="panel p6"><path d="M-72 0 L-72 -110 q72 -56 144 0 L72 0 Z" fill="#4A3520"/></g>
+        <g class="builder">
+          <g transform="translate(-300,0)">
+    <g class="figure man">
+      <ellipse class="contact" cx="2" cy="0" rx="50" ry="8" fill="url(#grshadow5)"/>
+      <g transform="translate(-7,-134)"><g class="joint thigh legF">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouserD5)"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouserD5)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#231A12"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(-11,-206)"><g class="joint upper armF">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirtD5)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirtD5)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skinD5)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skinD5)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skinD5)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+      <g class="bob">
+        <path d="M-24 -146 q24 10 48 0 l2 14 q-26 10 -52 0 z" fill="url(#trouser5)"/>
+        <path d="M-10 -228 h20 l1 14 q-11 6 -21 0 z" fill="url(#skinD5)"/>
+        <path d="M-26 -214 q26 -15 52 -2 l4 38 q4 22 0 40 q-28 12 -57 0 q-4 -20 0 -40 z" fill="url(#shirt5)"/>
+        <path d="M14 -213 q14 4 14 14 l3 30 q2 20 -1 32 q-8 4 -16 5 z" fill="#2E402A" opacity="0.42"/>
+        <path d="M-26 -214 q26 -15 52 -2 l1 9 q-27 -12 -52 0 z" fill="#FFFFFF" opacity="0.09"/>
+        <path d="M-12 -219 q12 11 23 -1 q-2 14 -12 16 q-9 -2 -11 -15 z" fill="#2B3A26"/>
+        <path d="M-25 -170 q27 9 54 -2" stroke="#2B3A26" stroke-width="2" fill="none" opacity="0.45"/>
+        <path d="M-4 -212 l-1 74" stroke="#2B3A26" stroke-width="1.6" fill="none" opacity="0.35"/>
+        <g class="head">
+          <path d="M-17 -248 q-10 0 -10 10 q0 10 11 9 q-3 -9 -1 -19 z" fill="url(#skinD5)"/>
+          <path d="M-22 -243 q-3 4 -1 8 q2 4 5 4" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.7"/>
+          <ellipse cx="2" cy="-246" rx="22" ry="25" fill="url(#skin5)"/>
+          <path d="M-19 -240 q-2 19 10 26 q15 8 24 -7 q5 -9 5 -21 z" fill="url(#skin5)"/>
+          <path d="M-19 -240 q-2 19 10 26 q6 4 12 2 q-14 -7 -18 -19 q-3 -5 -3 -11 z" fill="#A87246" opacity="0.30"/>
+          <path d="M21 -247 q8 5 7 9 q-1 3 -6 3 q-3 0 -4 -1 z" fill="url(#skin5)"/>
+          <path d="M21 -235 q4 2 6 0" stroke="#A87246" stroke-width="1.4" fill="none" opacity="0.55"/>
+          <ellipse cx="15" cy="-243" rx="6.5" ry="4.6" fill="#FBF4EA"/>
+          <circle cx="17" cy="-243" r="3.2" fill="#3D2817"/>
+          <circle cx="17" cy="-243" r="1.4" fill="#0C0703"/>
+          <circle cx="18.3" cy="-244.4" r="1.1" fill="#FFFFFF"/>
+          <path d="M9 -247 q7 -3 13 1" stroke="#8A5C36" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.65"/>
+          <path d="M9 -252 q9 -3 15 1" stroke="#2A1C0F" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M13 -224 q7 3 11 -1" stroke="#7B4A31" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M-2 -224 q9 4 17 0" stroke="#A87246" stroke-width="1.3" fill="none" opacity="0.4"/>
+          <path d="M-3 -232 q10 5 20 1" stroke="#A87246" stroke-width="1.2" fill="none" opacity="0.28"/>
+          <path d="M-22 -249 q1 -26 24 -26 q23 0 25 25 q1 6 -1 10 q-6 -16 -24 -17 q-13 -1 -19 8 q-4 5 -5 9 z" fill="url(#hair5)"/>
+          <path d="M-16 -262 q14 -8 29 -2 q-16 -2 -29 2 z" fill="#4E3924" opacity="0.5"/>
+          <path d="M-22 -245 q-4 9 -2 17 q-5 -6 -3 -15 z" fill="url(#hair5)"/>
+          
+        </g>
+      </g>
+      <g transform="translate(7,-137)"><g class="joint thigh legN">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouser5)"/><path d="M-3 6 l-2 46" stroke="#1B2233" stroke-width="1.6" fill="none" opacity="0.35"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouser5)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#31261B"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(13,-205)"><g class="joint upper armN">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirt5)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirt5)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skin5)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skin5)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skin5)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+        <g class="prop-hammer" transform="translate(0,44) rotate(-6)">
+          <rect x="-7" y="-5" width="76" height="11" rx="5" fill="#8C6134"/>
+          <rect x="62" y="-19" width="28" height="40" rx="5" fill="#5C6672"/>
+          <rect x="62" y="-19" width="28" height="12" rx="5" fill="#78838F"/>
+        </g>
+      </g></g></g></g>
+    </g></g>
+          <g transform="translate(-176,-104)"><g class="tap" stroke="#C8922A" stroke-width="6" fill="none" stroke-linecap="round">
+            <path d="M-22 -22 l-16 -16"/><path d="M22 -22 l16 -16"/><path d="M0 -30 v-22"/>
+          </g></g>
+          <g fill="#E4BE8A">
+            <circle class="chip" cx="-176" cy="-98" r="5"/>
+            <circle class="chip c2" cx="-176" cy="-98" r="4"/>
+            <circle class="chip c3" cx="-176" cy="-98" r="4.5"/>
           </g>
         </g>
+      </g>
       </svg>
       <p class="cap">One weekend, one sheet, and a kennel worth keeping.</p>
     </section>
-
-    <!-- ============ SCENE 6 — THE REVEAL ============ -->
-    <section class="scene s6" aria-label="The new kennel is ready">
-      <svg viewBox="0 0 1600 900" role="img" aria-label="A happy dog in his new Umeka plywood kennel">
-        <defs>
-          <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#BFE0EE"/><stop offset="1" stop-color="#F3E7CE"/>
-          </linearGradient>
-        </defs>
-        <rect width="1600" height="900" fill="url(#warm)"/>
-        <circle cx="250" cy="180" r="70" fill="#FFD98A"/>
-        <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
-        <rect y="640" width="1600" height="16" fill="#67854B"/>
-
-        <g transform="translate(800,640)">
-          <path d="M-196 -198 L0 -308 L196 -198 Z" fill="#D2A46E"/>
-          <path d="M-214 -196 L0 -320 L214 -196 L190 -172 L0 -278 L-190 -172 Z" fill="#8C6134"/>
-          <rect x="-190" y="-200" width="380" height="200" rx="8" fill="#C69A6A" stroke="#8C6134" stroke-width="6"/>
-          <g stroke="#B8895A" stroke-width="4" opacity="0.6">
-            <path d="M-190 -150 h380"/><path d="M-190 -100 h380"/><path d="M-190 -50 h380"/>
-          </g>
-          <path d="M-72 0 L-72 -110 q72 -56 144 0 L72 0 Z" fill="#4A3520"/>
-          <g class="nameplate">
-            <rect x="-92" y="-176" width="184" height="46" rx="8" fill="#6B3F1A"/>
-            <text x="0" y="-144" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#E8B84B" letter-spacing="8">BRUNO</text>
-          </g>
-          <text x="-140" y="-38" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#6B3F1A" letter-spacing="3" opacity="0.8">UMEKA PLY</text>
+    <section class="scene s6" aria-label="Reveal">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="Reveal">
+      <defs>
+        
+    <linearGradient id="skin6" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#F2C79D"/><stop offset="0.5" stop-color="#DDA574"/><stop offset="1" stop-color="#B4784A"/>
+    </linearGradient>
+    <linearGradient id="skinD6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BC865A"/><stop offset="1" stop-color="#96663E"/>
+    </linearGradient>
+    <linearGradient id="hair6" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#3E2E1E"/><stop offset="0.55" stop-color="#1F1409"/><stop offset="1" stop-color="#110A04"/>
+    </linearGradient>
+    <linearGradient id="shirt6" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" stop-color="#638055"/><stop offset="0.5" stop-color="#47613F"/><stop offset="1" stop-color="#2E402A"/>
+    </linearGradient>
+    <linearGradient id="shirtD6" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A5032"/><stop offset="1" stop-color="#293823"/>
+    </linearGradient>
+    <linearGradient id="trouser6" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0" stop-color="#41506B"/><stop offset="0.55" stop-color="#2D3951"/><stop offset="1" stop-color="#1D2536"/>
+    </linearGradient>
+    <linearGradient id="trouserD6" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#27314A"/><stop offset="1" stop-color="#191F2F"/>
+    </linearGradient>
+    <linearGradient id="coat6" x1="0.2" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#9C6A34"/><stop offset="0.4" stop-color="#B57E46"/>
+      <stop offset="0.78" stop-color="#D8AE7C"/><stop offset="1" stop-color="#EBD3AC"/>
+    </linearGradient>
+    <linearGradient id="coatD6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#774C22"/><stop offset="1" stop-color="#96632F"/>
+    </linearGradient>
+    <linearGradient id="muzzle6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B98450"/><stop offset="1" stop-color="#E2C093"/>
+    </linearGradient>
+    <radialGradient id="grshadow6" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.32"/>
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+        <linearGradient id="warm" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#BFE0EE"/><stop offset="1" stop-color="#F3E7CE"/>
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#warm)"/>
+      <circle cx="250" cy="180" r="70" fill="#FFD98A"/>
+      <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
+      <rect y="640" width="1600" height="16" fill="#67854B"/>
+      <g transform="translate(860,640)">
+        <path d="M-196 -198 L0 -308 L196 -198 Z" fill="#D2A46E"/>
+        <path d="M-214 -196 L0 -320 L214 -196 L190 -172 L0 -278 L-190 -172 Z" fill="#8C6134"/>
+        <rect x="-190" y="-200" width="380" height="200" rx="8" fill="#C69A6A" stroke="#8C6134" stroke-width="6"/>
+        <g stroke="#B8895A" stroke-width="4" opacity="0.6">
+          <path d="M-190 -150 h380"/><path d="M-190 -100 h380"/><path d="M-190 -50 h380"/>
         </g>
-
-        <!-- happy dog -->
-        <g transform="translate(700,772)"><g class="dog-leap">
-          <g class="tail"><path d="M-46 -34 q-30 -22 -14 -52 q10 22 26 40 z" fill="#8B5E34"/></g>
-          <ellipse cx="0" cy="-38" rx="52" ry="32" fill="#8B5E34"/>
-          <rect x="-34" y="-14" width="16" height="52" rx="8" fill="#7A5029"/>
-          <rect x="18" y="-14" width="16" height="52" rx="8" fill="#7A5029"/>
-          <circle cx="52" cy="-62" r="27" fill="#8B5E34"/>
-          <ellipse cx="76" cy="-52" rx="20" ry="14" fill="#A5713F"/>
-          <circle cx="90" cy="-56" r="6" fill="#241A0F"/>
-          <circle cx="58" cy="-70" r="4.5" fill="#241A0F"/>
-          <path d="M62 -44 q10 10 22 2" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
-          <path d="M34 -84 q-6 -30 18 -34 q-2 22 4 34 z" fill="#6E4526"/>
+        <path d="M-72 0 L-72 -110 q72 -56 144 0 L72 0 Z" fill="#4A3520"/>
+        <rect x="-96" y="-178" width="192" height="48" rx="8" fill="#6B3F1A"/>
+        <text x="0" y="-145" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#E8B84B" letter-spacing="8">BRUNO</text>
+        <svg class="kennelmark" x="-172" y="-74" width="52" height="52" viewBox="-140 -140 280 280">
+          <use href="#umekaMark" x="-140" y="-140" width="280" height="280"/>
+        </svg></g>
+      <g transform="translate(640,800) scale(0.86)"><g class="leaper">
+    <g class="figure dog">
+      <ellipse class="contact" cx="44" cy="0" rx="100" ry="10" fill="url(#grshadow6)"/>
+      <g transform="translate(-70,-120)"><g class="joint dhip legHF">
+      <path d="M-17 0 h34 l-6 34 q-3 12 -5 18 q-11 5 -22 0 q-2 -9 -5 -20 z" fill="url(#coatD6)"/>
+      <g transform="translate(-1,50)"><g class="joint hock">
+        <path d="M-8 0 h16 l-2 34 q-1 8 -2 12 q-6 3 -11 0 q-1 -8 -2 -16 z" fill="url(#coatD6)"/>
+        <path d="M-8 40 q8 4 15 0 l2 6 q7 2 8 6 q1 5 -6 5 h-18 q-4 -4 -3 -9 z" fill="#674117"/>
+      </g></g></g></g>
+      <g transform="translate(54,-118)"><g class="joint dsh legFF">
+      <path d="M-12 0 h24 l-4 32 q-2 10 -3 14 q-8 4 -15 0 q-1 -7 -3 -16 z" fill="url(#coatD6)"/>
+      <g transform="translate(0,46)"><g class="joint pastern">
+        <path d="M-7 0 h14 l-2 28 q0 5 -1 9 q-5 3 -9 0 q-1 -6 -1 -11 z" fill="url(#coatD6)"/>
+        <path d="M-7 33 q7 3 13 0 l2 6 q7 2 7 6 q0 5 -6 5 h-16 q-4 -4 -3 -9 z" fill="#674117"/>
+      </g></g></g></g>
+      <g class="dbody">
+        <g transform="translate(-96,-134)"><g class="joint tail">
+          <path d="M0 0 q-24 -8 -36 -26 q-9 -13 -6 -26 q7 7 13 18 q11 17 32 28 z" fill="url(#coatD6)"/>
+          <path d="M-7 -7 q-17 -9 -25 -24 q11 7 19 15 q7 7 9 9 z" fill="#D8AE7C" opacity="0.35"/>
         </g></g>
-
-        <!-- man -->
-        <g transform="translate(1250,760)">
-          <rect x="-11" y="-4" width="22" height="86" rx="11" fill="#2B3A4A"/>
-          <rect x="-11" y="-4" width="22" height="86" rx="11" fill="#22303E" transform="translate(22,0)"/>
-          <rect x="-30" y="-104" width="60" height="106" rx="20" fill="#3D5A3E"/>
-          <rect x="-40" y="-100" width="16" height="72" rx="8" fill="#355036" transform="rotate(28 -32 -96)"/>
-          <circle cx="2" cy="-132" r="30" fill="#D9A574"/>
-          <path d="M-30 -134 a30 30 0 0 1 60 0 q-30 -15 -60 0 z" fill="#241A0F"/>
-          <path d="M-10 -120 q12 12 24 0" stroke="#241A0F" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M-98 -126 C -108 -144, -98 -158, -72 -162
+                 C -38 -168, 6 -166, 42 -162
+                 C 66 -159, 82 -148, 88 -132
+                 C 94 -114, 90 -100, 76 -92
+                 C 58 -82, 30 -80, 4 -84
+                 C -22 -88, -50 -86, -66 -96
+                 C -88 -106, -96 -112, -98 -126 Z" fill="url(#coat6)"/>
+        <ellipse cx="-64" cy="-122" rx="36" ry="40" fill="url(#coat6)"/>
+        <path d="M-94 -138 q16 -22 44 -20 q-24 6 -34 22 q-8 14 -6 30 q-8 -14 -4 -32 z" fill="#8A5A2C" opacity="0.26"/>
+        <ellipse cx="58" cy="-126" rx="26" ry="30" fill="url(#coat6)"/>
+        <path d="M76 -140 q14 10 14 26 q0 14 -12 22 q6 -18 2 -30 q-2 -10 -4 -18 z" fill="#EBD3AC" opacity="0.35"/>
+        <path d="M-26 -90 q34 10 64 -6 q-10 16 -34 17 q-22 1 -30 -11 z" fill="#EBD3AC" opacity="0.32"/>
+        <path d="M-72 -160 C -36 -166, 6 -164, 40 -160" stroke="#8A5A2C" stroke-width="3" fill="none" opacity="0.28"/>
+        <path d="M52 -152 q26 -12 44 4 q14 12 12 30 q-2 16 -18 22 q-20 8 -36 -4 q-12 -10 -12 -26 q0 -16 10 -26 z" fill="url(#coat6)"/>
+        <g transform="translate(104,-136) scale(0.92)">
+        <g class="dhead">
+          <path d="M6 -40 q42 -4 64 10 q12 6 11 15 q-1 9 -14 10 l-32 2 q-26 0 -32 -13 q-5 -13 3 -24 z" fill="url(#muzzle6)"/>
+          <path d="M18 -14 q18 4 34 2 q-4 7 -18 7 q-13 -1 -16 -9 z" fill="#8A5A2C" opacity="0.35"/>
+          <path d="M-44 -38 q-6 -30 14 -44 q22 -15 43 -4 q19 10 19 29 q0 13 -8 21 q-10 10 -28 11 q-24 1 -33 -8 q-6 -5 -7 -5 z" fill="url(#coat6)"/>
+          <path d="M-44 -38 q-6 -30 14 -44 q9 -6 19 -8 q-17 13 -23 30 q-5 16 -2 30 q-6 -3 -8 -8 z" fill="#8A5A2C" opacity="0.26"/>
+          <ellipse cx="78" cy="-18" rx="11" ry="8.5" fill="#221812"/>
+          <ellipse cx="74" cy="-21" rx="3.4" ry="2.2" fill="#63523F"/>
+          <path d="M78 -10 q-3 7 -10 8" stroke="#3A2A1E" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M24 -16 q14 11 30 5 q-6 11 -17 11 q-12 -1 -13 -16 z" fill="#54320F"/><path d="M32 -8 q9 8 15 3 q-1 11 -9 11 q-8 -1 -6 -14 z" fill="#C4636B"/>
+          <path d="M-6 -52 q11 -5 20 1 q3 6 -1 10 q-10 6 -19 0 q-3 -6 0 -11 z" fill="#FBF4EA"/>
+          <circle cx="4" cy="-45" r="5.4" fill="#4A2C12"/>
+          <circle cx="4" cy="-45" r="2.3" fill="#0F0904"/>
+          <circle cx="6.2" cy="-47" r="1.8" fill="#FFFFFF"/>
+          
+          <path d="M-12 -60 q11 -4 20 2" stroke="#7E5227" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.7"/>
+          <path d="M-30 -58 q16 -12 36 -6" stroke="#8A5A2C" stroke-width="2.5" fill="none" opacity="0.3"/>
+          
+          <path d="M-42 -18 q14 8 30 8 q-16 6 -28 0 z" fill="#E6CDA6" opacity="0.4"/>
+          <g class="joint ear">
+            <path d="M-20 -66 q-16 -4 -22 14 q-8 22 0 40 q6 13 16 9 q11 -5 11 -26 q0 -22 -5 -37 z" fill="url(#coatD6)"/>
+            <path d="M-22 -56 q-11 0 -15 14 q-5 16 -1 28 q-4 -17 1 -29 q5 -12 15 -13 z" fill="#5E3A16" opacity="0.4"/>
+            <path d="M-16 -60 q7 20 5 38 q-1 12 -5 17 q6 -20 4 -38 q-1 -10 -4 -17 z" fill="#D8AE7C" opacity="0.2"/>
+          </g>
+        </g></g>
+      </g>
+      <g transform="translate(-54,-124)"><g class="joint dhip legHN">
+      <path d="M-17 0 h34 l-6 34 q-3 12 -5 18 q-11 5 -22 0 q-2 -9 -5 -20 z" fill="url(#coat6)"/>
+      <g transform="translate(-1,50)"><g class="joint hock">
+        <path d="M-8 0 h16 l-2 34 q-1 8 -2 12 q-6 3 -11 0 q-1 -8 -2 -16 z" fill="url(#coat6)"/>
+        <path d="M-8 40 q8 4 15 0 l2 6 q7 2 8 6 q1 5 -6 5 h-18 q-4 -4 -3 -9 z" fill="#7E5227"/>
+      </g></g></g></g>
+      <g transform="translate(68,-120)"><g class="joint dsh legFN">
+      <path d="M-12 0 h24 l-4 32 q-2 10 -3 14 q-8 4 -15 0 q-1 -7 -3 -16 z" fill="url(#coat6)"/>
+      <g transform="translate(0,46)"><g class="joint pastern">
+        <path d="M-7 0 h14 l-2 28 q0 5 -1 9 q-5 3 -9 0 q-1 -6 -1 -11 z" fill="url(#coat6)"/>
+        <path d="M-7 33 q7 3 13 0 l2 6 q7 2 7 6 q0 5 -6 5 h-16 q-4 -4 -3 -9 z" fill="#7E5227"/>
+      </g></g></g></g>
+    </g></g></g>
+      <g transform="translate(1330,790) scale(0.94)">
+    <g class="figure man">
+      <ellipse class="contact" cx="2" cy="0" rx="50" ry="8" fill="url(#grshadow6)"/>
+      <g transform="translate(-7,-134)"><g class="joint thigh legF">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouserD6)"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouserD6)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#231A12"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(-11,-206)"><g class="joint upper armF">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirtD6)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirtD6)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skinD6)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skinD6)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skinD6)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+      <g class="bob">
+        <path d="M-24 -146 q24 10 48 0 l2 14 q-26 10 -52 0 z" fill="url(#trouser6)"/>
+        <path d="M-10 -228 h20 l1 14 q-11 6 -21 0 z" fill="url(#skinD6)"/>
+        <path d="M-26 -214 q26 -15 52 -2 l4 38 q4 22 0 40 q-28 12 -57 0 q-4 -20 0 -40 z" fill="url(#shirt6)"/>
+        <path d="M14 -213 q14 4 14 14 l3 30 q2 20 -1 32 q-8 4 -16 5 z" fill="#2E402A" opacity="0.42"/>
+        <path d="M-26 -214 q26 -15 52 -2 l1 9 q-27 -12 -52 0 z" fill="#FFFFFF" opacity="0.09"/>
+        <path d="M-12 -219 q12 11 23 -1 q-2 14 -12 16 q-9 -2 -11 -15 z" fill="#2B3A26"/>
+        <path d="M-25 -170 q27 9 54 -2" stroke="#2B3A26" stroke-width="2" fill="none" opacity="0.45"/>
+        <path d="M-4 -212 l-1 74" stroke="#2B3A26" stroke-width="1.6" fill="none" opacity="0.35"/>
+        <g class="head">
+          <path d="M-17 -248 q-10 0 -10 10 q0 10 11 9 q-3 -9 -1 -19 z" fill="url(#skinD6)"/>
+          <path d="M-22 -243 q-3 4 -1 8 q2 4 5 4" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.7"/>
+          <ellipse cx="2" cy="-246" rx="22" ry="25" fill="url(#skin6)"/>
+          <path d="M-19 -240 q-2 19 10 26 q15 8 24 -7 q5 -9 5 -21 z" fill="url(#skin6)"/>
+          <path d="M-19 -240 q-2 19 10 26 q6 4 12 2 q-14 -7 -18 -19 q-3 -5 -3 -11 z" fill="#A87246" opacity="0.30"/>
+          <path d="M21 -247 q8 5 7 9 q-1 3 -6 3 q-3 0 -4 -1 z" fill="url(#skin6)"/>
+          <path d="M21 -235 q4 2 6 0" stroke="#A87246" stroke-width="1.4" fill="none" opacity="0.55"/>
+          <ellipse cx="15" cy="-243" rx="6.5" ry="4.6" fill="#FBF4EA"/>
+          <circle cx="17" cy="-243" r="3.2" fill="#3D2817"/>
+          <circle cx="17" cy="-243" r="1.4" fill="#0C0703"/>
+          <circle cx="18.3" cy="-244.4" r="1.1" fill="#FFFFFF"/>
+          <path d="M9 -247 q7 -3 13 1" stroke="#8A5C36" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.65"/>
+          <path d="M9 -253 q9 -4 15 1" stroke="#2A1C0F" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M11 -225 q8 8 15 -2" stroke="#7B4A31" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M13 -221 q7 3 10 -1" stroke="#C98F6A" stroke-width="1.4" fill="none" opacity="0.6"/>
+          <path d="M-2 -224 q9 4 17 0" stroke="#A87246" stroke-width="1.3" fill="none" opacity="0.4"/>
+          <path d="M-3 -232 q10 5 20 1" stroke="#A87246" stroke-width="1.2" fill="none" opacity="0.28"/>
+          <path d="M-22 -249 q1 -26 24 -26 q23 0 25 25 q1 6 -1 10 q-6 -16 -24 -17 q-13 -1 -19 8 q-4 5 -5 9 z" fill="url(#hair6)"/>
+          <path d="M-16 -262 q14 -8 29 -2 q-16 -2 -29 2 z" fill="#4E3924" opacity="0.5"/>
+          <path d="M-22 -245 q-4 9 -2 17 q-5 -6 -3 -15 z" fill="url(#hair6)"/>
+          
         </g>
-
-        <g fill="#D8636B">
-          <path class="heart"   d="M900 560 c0-22 34-22 34 2 c0 22-34 40-34 40 c0 0-34-18-34-40 c0-24 34-24 34-2 z"/>
-          <path class="heart heart-2" d="M1000 560 c0-22 34-22 34 2 c0 22-34 40-34 40 c0 0-34-18-34-40 c0-24 34-24 34-2 z" opacity="0.85"/>
-          <path class="heart heart-3" d="M820 560 c0-22 34-22 34 2 c0 22-34 40-34 40 c0 0-34-18-34-40 c0-24 34-24 34-2 z" opacity="0.7"/>
-        </g>
+      </g>
+      <g transform="translate(7,-137)"><g class="joint thigh legN">
+      <path d="M-16 0 h32 l-4 40 q-2 12 -3 20 q-11 5 -22 0 q-1 -10 -3 -22 z" fill="url(#trouser6)"/><path d="M-3 6 l-2 46" stroke="#1B2233" stroke-width="1.6" fill="none" opacity="0.35"/>
+      <g transform="translate(0,58)"><g class="joint shin">
+        <path d="M-12 0 h24 l-3 30 q-1 12 -2 20 q-9 4 -17 0 q-1 -10 -2 -20 z" fill="url(#trouser6)"/>
+        <path d="M-10 44 q10 4 19 0 l1 8 q11 2 16 8 q4 6 -5 8 h-35 q-5 -5 -3 -13 z" fill="#31261B"/>
+        <path d="M-10 44 q10 4 19 0 l0 5 q-10 4 -19 0 z" fill="#0B0805" opacity="0.30"/>
+        <path d="M-13 58 h37 q3 3 1 6 h-40 q-1 -4 2 -6 z" fill="#171009"/>
+      </g></g></g></g>
+      <g transform="translate(13,-205)"><g class="joint upper armN">
+      <path d="M-11 0 h22 l-2 26 q-9 4 -18 0 z" fill="url(#shirt6)"/>
+      <path d="M-11 22 q11 5 22 0 l-1 8 q-10 5 -20 0 z" fill="url(#shirt6)" opacity="0.7"/>
+      <path d="M-9 28 h18 l-2 14 q-7 3 -14 0 z" fill="url(#skin6)"/>
+      <g transform="translate(0,42)"><g class="joint fore">
+        <path d="M-8 0 h16 l-2 32 q-6 3 -12 0 z" fill="url(#skin6)"/>
+        <path d="M-7 28 q7 3 14 0 q5 5 4 12 q-1 8 -10 9 q-10 0 -11 -8 q-1 -8 3 -13 z" fill="url(#skin6)"/>
+        <path d="M-4 44 q7 3 12 -1" stroke="#A8734A" stroke-width="1.4" fill="none" opacity="0.6"/>
+      </g></g></g></g>
+    </g></g>
+      <g fill="#D8636B">
+        <path class="heart" d="M900 560 c0-22 34-22 34 2 c0 22-34 40-34 40 c0 0-34-18-34-40 c0-24 34-24 34-2 z"/>
+        <path class="heart h2" d="M1000 560 c0-22 34-22 34 2 c0 22-34 40-34 40 c0 0-34-18-34-40 c0-24 34-24 34-2 z" opacity="0.85"/>
+        <path class="heart h3" d="M820 560 c0-22 34-22 34 2 c0 22-34 40-34 40 c0 0-34-18-34-40 c0-24 34-24 34-2 z" opacity="0.7"/>
+      </g>
       </svg>
       <p class="cap">Bruno approved.</p>
     </section>
-
-    <!-- ============ SCENE 7 — SEASONS PASS ============ -->
-    <section class="scene s7" aria-label="Five years of weather later">
-      <svg viewBox="0 0 1600 900" role="img" aria-label="The kennel survives sun, rain, cold and termites over five years">
-        <defs>
-          <linearGradient id="seasonsky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#9DC6DD"/><stop offset="1" stop-color="#E6EFDF"/>
-          </linearGradient>
-        </defs>
-        <rect width="1600" height="900" fill="url(#seasonsky)"/>
-        <g class="suncycle" transform="translate(270,190)"><g class="sun-rays">
-          <circle r="62" fill="#FFD98A"/>
-          <g stroke="#FFD98A" stroke-width="9" stroke-linecap="round" opacity="0.8">
-            <path d="M0 -96 v-34"/><path d="M0 96 v34"/><path d="M-96 0 h-34"/><path d="M96 0 h34"/>
-            <path d="M-70 -70 l-24 -24"/><path d="M70 70 l24 24"/><path d="M-70 70 l-24 24"/><path d="M70 -70 l24 -24"/>
+    <section class="scene s7" aria-label="Seasons">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="Seasons">
+      <defs>
+        
+    <linearGradient id="skin7" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#F2C79D"/><stop offset="0.5" stop-color="#DDA574"/><stop offset="1" stop-color="#B4784A"/>
+    </linearGradient>
+    <linearGradient id="skinD7" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BC865A"/><stop offset="1" stop-color="#96663E"/>
+    </linearGradient>
+    <linearGradient id="hair7" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#3E2E1E"/><stop offset="0.55" stop-color="#1F1409"/><stop offset="1" stop-color="#110A04"/>
+    </linearGradient>
+    <linearGradient id="shirt7" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0" stop-color="#638055"/><stop offset="0.5" stop-color="#47613F"/><stop offset="1" stop-color="#2E402A"/>
+    </linearGradient>
+    <linearGradient id="shirtD7" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A5032"/><stop offset="1" stop-color="#293823"/>
+    </linearGradient>
+    <linearGradient id="trouser7" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0" stop-color="#41506B"/><stop offset="0.55" stop-color="#2D3951"/><stop offset="1" stop-color="#1D2536"/>
+    </linearGradient>
+    <linearGradient id="trouserD7" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#27314A"/><stop offset="1" stop-color="#191F2F"/>
+    </linearGradient>
+    <linearGradient id="coat7" x1="0.2" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#9C6A34"/><stop offset="0.4" stop-color="#B57E46"/>
+      <stop offset="0.78" stop-color="#D8AE7C"/><stop offset="1" stop-color="#EBD3AC"/>
+    </linearGradient>
+    <linearGradient id="coatD7" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#774C22"/><stop offset="1" stop-color="#96632F"/>
+    </linearGradient>
+    <linearGradient id="muzzle7" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B98450"/><stop offset="1" stop-color="#E2C093"/>
+    </linearGradient>
+    <radialGradient id="grshadow7" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.32"/>
+      <stop offset="0.55" stop-color="#000000" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+        <linearGradient id="seasonsky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9DC6DD"/><stop offset="1" stop-color="#E6EFDF"/>
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#seasonsky)"/>
+      <g class="suncycle" transform="translate(270,190)"><g class="rays">
+        <circle r="62" fill="#FFD98A"/>
+        <g stroke="#FFD98A" stroke-width="9" stroke-linecap="round" opacity="0.8">
+          <path d="M0 -96 v-34"/><path d="M0 96 v34"/><path d="M-96 0 h-34"/><path d="M96 0 h34"/>
+          <path d="M-70 -70 l-24 -24"/><path d="M70 70 l24 24"/><path d="M-70 70 l-24 24"/><path d="M70 -70 l24 -24"/>
+        </g>
+      </g></g>
+      <g class="clouds" fill="#6E7A88">
+        <ellipse cx="420" cy="170" rx="180" ry="56"/><ellipse cx="560" cy="200" rx="150" ry="48"/>
+        <ellipse cx="1120" cy="140" rx="210" ry="62"/><ellipse cx="1300" cy="180" rx="160" ry="50"/>
+        <ellipse cx="820" cy="120" rx="140" ry="44"/>
+      </g>
+      <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
+      <rect y="640" width="1600" height="16" fill="#67854B"/>
+      <ellipse class="puddle" cx="440" cy="800" rx="180" ry="26" fill="#6FA8CF" opacity="0.7"/>
+      <g transform="translate(880,640)">
+        
+        <path d="M-196 -198 L0 -308 L196 -198 Z" fill="#D2A46E"/>
+        <path d="M-214 -196 L0 -320 L214 -196 L190 -172 L0 -278 L-190 -172 Z" fill="#8C6134"/>
+        <rect x="-190" y="-200" width="380" height="200" rx="8" fill="#C69A6A" stroke="#8C6134" stroke-width="6"/>
+        <g stroke="#B8895A" stroke-width="4" opacity="0.6">
+          <path d="M-190 -150 h380"/><path d="M-190 -100 h380"/><path d="M-190 -50 h380"/>
+        </g>
+        <path d="M-72 0 L-72 -110 q72 -56 144 0 L72 0 Z" fill="#4A3520"/>
+        <rect x="-96" y="-178" width="192" height="48" rx="8" fill="#6B3F1A"/>
+        <text x="0" y="-145" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#E8B84B" letter-spacing="8">BRUNO</text>
+        <svg class="kennelmark" x="-172" y="-74" width="52" height="52" viewBox="-140 -140 280 280">
+          <use href="#umekaMark" x="-140" y="-140" width="280" height="280"/>
+        </svg>
+        <path class="snowcap" d="M-214 -196 L0 -320 L214 -196 L188 -196 L0 -300 L-188 -196 Z" fill="#FFFFFF"/>
+        <g transform="translate(-230,-30) scale(1.5)"><g class="bug">
+          <g fill="#B98A5A"><ellipse class="seg" rx="11" ry="7"/><ellipse cx="-13" rx="7" ry="6"/><circle cx="10" r="5.5" fill="#8C6134"/></g>
+          <g stroke="#8C6134" stroke-width="2.5"><path d="M-5 -6 l-5 -8"/><path d="M3 -6 l4 -9"/><path d="M-5 6 l-5 8"/><path d="M3 6 l4 9"/></g>
+        </g></g>
+        <g transform="translate(-192,-30)"><g class="spark" stroke="#C8922A" stroke-width="6" fill="none" stroke-linecap="round">
+          <path d="M-16 -18 l-14 -12"/><path d="M-20 0 h-20"/><path d="M-16 18 l-14 12"/>
+        </g></g>
+      </g>
+      <g class="oldfriend" transform="translate(430,796) scale(0.8)">
+    <g class="figure dog">
+      <ellipse class="contact" cx="44" cy="0" rx="100" ry="10" fill="url(#grshadow7)"/>
+      <g transform="translate(-70,-120)"><g class="joint dhip legHF">
+      <path d="M-17 0 h34 l-6 34 q-3 12 -5 18 q-11 5 -22 0 q-2 -9 -5 -20 z" fill="url(#coatD7)"/>
+      <g transform="translate(-1,50)"><g class="joint hock">
+        <path d="M-8 0 h16 l-2 34 q-1 8 -2 12 q-6 3 -11 0 q-1 -8 -2 -16 z" fill="url(#coatD7)"/>
+        <path d="M-8 40 q8 4 15 0 l2 6 q7 2 8 6 q1 5 -6 5 h-18 q-4 -4 -3 -9 z" fill="#674117"/>
+      </g></g></g></g>
+      <g transform="translate(54,-118)"><g class="joint dsh legFF">
+      <path d="M-12 0 h24 l-4 32 q-2 10 -3 14 q-8 4 -15 0 q-1 -7 -3 -16 z" fill="url(#coatD7)"/>
+      <g transform="translate(0,46)"><g class="joint pastern">
+        <path d="M-7 0 h14 l-2 28 q0 5 -1 9 q-5 3 -9 0 q-1 -6 -1 -11 z" fill="url(#coatD7)"/>
+        <path d="M-7 33 q7 3 13 0 l2 6 q7 2 7 6 q0 5 -6 5 h-16 q-4 -4 -3 -9 z" fill="#674117"/>
+      </g></g></g></g>
+      <g class="dbody">
+        <g transform="translate(-96,-134)"><g class="joint tail">
+          <path d="M0 0 q-24 -8 -36 -26 q-9 -13 -6 -26 q7 7 13 18 q11 17 32 28 z" fill="url(#coatD7)"/>
+          <path d="M-7 -7 q-17 -9 -25 -24 q11 7 19 15 q7 7 9 9 z" fill="#D8AE7C" opacity="0.35"/>
+        </g></g>
+        <path d="M-98 -126 C -108 -144, -98 -158, -72 -162
+                 C -38 -168, 6 -166, 42 -162
+                 C 66 -159, 82 -148, 88 -132
+                 C 94 -114, 90 -100, 76 -92
+                 C 58 -82, 30 -80, 4 -84
+                 C -22 -88, -50 -86, -66 -96
+                 C -88 -106, -96 -112, -98 -126 Z" fill="url(#coat7)"/>
+        <ellipse cx="-64" cy="-122" rx="36" ry="40" fill="url(#coat7)"/>
+        <path d="M-94 -138 q16 -22 44 -20 q-24 6 -34 22 q-8 14 -6 30 q-8 -14 -4 -32 z" fill="#8A5A2C" opacity="0.26"/>
+        <ellipse cx="58" cy="-126" rx="26" ry="30" fill="url(#coat7)"/>
+        <path d="M76 -140 q14 10 14 26 q0 14 -12 22 q6 -18 2 -30 q-2 -10 -4 -18 z" fill="#EBD3AC" opacity="0.35"/>
+        <path d="M-26 -90 q34 10 64 -6 q-10 16 -34 17 q-22 1 -30 -11 z" fill="#EBD3AC" opacity="0.32"/>
+        <path d="M-72 -160 C -36 -166, 6 -164, 40 -160" stroke="#8A5A2C" stroke-width="3" fill="none" opacity="0.28"/>
+        <path d="M52 -152 q26 -12 44 4 q14 12 12 30 q-2 16 -18 22 q-20 8 -36 -4 q-12 -10 -12 -26 q0 -16 10 -26 z" fill="url(#coat7)"/>
+        <g transform="translate(104,-136) scale(0.92)">
+        <g class="dhead">
+          <path d="M6 -40 q42 -4 64 10 q12 6 11 15 q-1 9 -14 10 l-32 2 q-26 0 -32 -13 q-5 -13 3 -24 z" fill="url(#muzzle7)"/>
+          <path d="M18 -14 q18 4 34 2 q-4 7 -18 7 q-13 -1 -16 -9 z" fill="#8A5A2C" opacity="0.35"/>
+          <path d="M-44 -38 q-6 -30 14 -44 q22 -15 43 -4 q19 10 19 29 q0 13 -8 21 q-10 10 -28 11 q-24 1 -33 -8 q-6 -5 -7 -5 z" fill="url(#coat7)"/>
+          <path d="M-44 -38 q-6 -30 14 -44 q9 -6 19 -8 q-17 13 -23 30 q-5 16 -2 30 q-6 -3 -8 -8 z" fill="#8A5A2C" opacity="0.26"/>
+          <ellipse cx="78" cy="-18" rx="11" ry="8.5" fill="#221812"/>
+          <ellipse cx="74" cy="-21" rx="3.4" ry="2.2" fill="#63523F"/>
+          <path d="M78 -10 q-3 7 -10 8" stroke="#3A2A1E" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M28 -16 q11 5 20 1" stroke="#54320F" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M-6 -52 q11 -5 20 1 q3 6 -1 10 q-10 6 -19 0 q-3 -6 0 -11 z" fill="#FBF4EA"/>
+          <circle cx="4" cy="-45" r="5.4" fill="#4A2C12"/>
+          <circle cx="4" cy="-45" r="2.3" fill="#0F0904"/>
+          <circle cx="6.2" cy="-47" r="1.8" fill="#FFFFFF"/>
+          
+          <path d="M-12 -60 q11 -4 20 2" stroke="#7E5227" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.7"/>
+          <path d="M-30 -58 q16 -12 36 -6" stroke="#8A5A2C" stroke-width="2.5" fill="none" opacity="0.3"/>
+          
+          <path d="M-42 -18 q14 8 30 8 q-16 6 -28 0 z" fill="#E6CDA6" opacity="0.4"/>
+          <g class="joint ear">
+            <path d="M-20 -66 q-16 -4 -22 14 q-8 22 0 40 q6 13 16 9 q11 -5 11 -26 q0 -22 -5 -37 z" fill="url(#coatD7)"/>
+            <path d="M-22 -56 q-11 0 -15 14 q-5 16 -1 28 q-4 -17 1 -29 q5 -12 15 -13 z" fill="#5E3A16" opacity="0.4"/>
+            <path d="M-16 -60 q7 20 5 38 q-1 12 -5 17 q6 -20 4 -38 q-1 -10 -4 -17 z" fill="#D8AE7C" opacity="0.2"/>
           </g>
         </g></g>
-        <g class="clouds" fill="#6E7A88">
-          <ellipse cx="420" cy="170" rx="180" ry="56"/><ellipse cx="560" cy="200" rx="150" ry="48"/>
-          <ellipse cx="1120" cy="140" rx="210" ry="62"/><ellipse cx="1300" cy="180" rx="160" ry="50"/>
-          <ellipse cx="820" cy="120" rx="140" ry="44"/>
-        </g>
-        <rect y="640" width="1600" height="260" fill="#7B9A5C"/>
-        <rect y="640" width="1600" height="16" fill="#67854B"/>
-        <ellipse class="puddle" cx="440" cy="800" rx="180" ry="26" fill="#6FA8CF" opacity="0.7"/>
-
-        <g transform="translate(880,640)">
-          <path d="M-196 -198 L0 -308 L196 -198 Z" fill="#D2A46E"/>
-          <path d="M-214 -196 L0 -320 L214 -196 L190 -172 L0 -278 L-190 -172 Z" fill="#8C6134"/>
-          <path class="snowcap" d="M-214 -196 L0 -320 L214 -196 L188 -196 L0 -300 L-188 -196 Z" fill="#FFFFFF"/>
-          <rect x="-190" y="-200" width="380" height="200" rx="8" fill="#C69A6A" stroke="#8C6134" stroke-width="6"/>
-          <g stroke="#B8895A" stroke-width="4" opacity="0.6">
-            <path d="M-190 -150 h380"/><path d="M-190 -100 h380"/><path d="M-190 -50 h380"/>
-          </g>
-          <path d="M-72 0 L-72 -110 q72 -56 144 0 L72 0 Z" fill="#4A3520"/>
-          <rect x="-92" y="-176" width="184" height="46" rx="8" fill="#6B3F1A"/>
-          <text x="0" y="-144" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#E8B84B" letter-spacing="8">BRUNO</text>
-
-          <!-- termite that bounces off -->
-          <g transform="translate(-230,-30)"><g class="bug">
-            <g fill="#B98A5A"><ellipse class="seg" cx="0" cy="0" rx="11" ry="7"/><ellipse cx="-13" cy="0" rx="7" ry="6"/><circle cx="10" cy="0" r="5.5" fill="#8C6134"/></g>
-            <g stroke="#8C6134" stroke-width="2.5"><path d="M-5 -6 l-5 -8"/><path d="M3 -6 l4 -9"/><path d="M-5 6 l-5 8"/><path d="M3 6 l4 9"/></g>
-          </g></g>
-          <g transform="translate(-192,-30)"><g class="spark" stroke="#C8922A" stroke-width="6" fill="none" stroke-linecap="round">
-            <path d="M-16 -18 l-14 -12"/><path d="M-20 0 h-20"/><path d="M-16 18 l-14 12"/>
-          </g></g>
-        </g>
+      </g>
+      <g transform="translate(-54,-124)"><g class="joint dhip legHN">
+      <path d="M-17 0 h34 l-6 34 q-3 12 -5 18 q-11 5 -22 0 q-2 -9 -5 -20 z" fill="url(#coat7)"/>
+      <g transform="translate(-1,50)"><g class="joint hock">
+        <path d="M-8 0 h16 l-2 34 q-1 8 -2 12 q-6 3 -11 0 q-1 -8 -2 -16 z" fill="url(#coat7)"/>
+        <path d="M-8 40 q8 4 15 0 l2 6 q7 2 8 6 q1 5 -6 5 h-18 q-4 -4 -3 -9 z" fill="#7E5227"/>
+      </g></g></g></g>
+      <g transform="translate(68,-120)"><g class="joint dsh legFN">
+      <path d="M-12 0 h24 l-4 32 q-2 10 -3 14 q-8 4 -15 0 q-1 -7 -3 -16 z" fill="url(#coat7)"/>
+      <g transform="translate(0,46)"><g class="joint pastern">
+        <path d="M-7 0 h14 l-2 28 q0 5 -1 9 q-5 3 -9 0 q-1 -6 -1 -11 z" fill="url(#coat7)"/>
+        <path d="M-7 33 q7 3 13 0 l2 6 q7 2 7 6 q0 5 -6 5 h-16 q-4 -4 -3 -9 z" fill="#7E5227"/>
+      </g></g></g></g>
+    </g></g>
       </svg>
+      
       <div class="wx wx-heat"></div>
       <div class="wx wx-night"></div>
       <div class="wx wx-rain"></div>
@@ -798,134 +1592,245 @@ body {
       <div class="card yearcard">
         <p class="eyebrow">Five years later</p>
         <p class="big">Same kennel.</p>
-      </div>
-      <p class="cap first">Five summers, five monsoons, five winters.</p>
-      <p class="cap late">Not a crack, not a warp, not a single termite through it.</p>
+      </div><p class="cap first">Five summers, five monsoons, five winters.</p><p class="cap late">Not a crack, not a warp, not a single termite through it.</p>
     </section>
-
-    <!-- ============ SCENE 8 — END CARD ============ -->
-    <section class="scene s8" aria-label="Umeka end card">
-      <svg viewBox="0 0 1600 900" role="img" aria-label="Umeka logo end card">
-        <defs>
-          <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stop-color="#C8922A" stop-opacity="0.55"/>
-            <stop offset="0.55" stop-color="#C8922A" stop-opacity="0.14"/>
-            <stop offset="1" stop-color="#C8922A" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <rect width="1600" height="900" fill="#1A1208"/>
-        <ellipse class="halo" cx="800" cy="800" rx="520" ry="260" fill="url(#halo)"/>
-        <g transform="translate(800,868) scale(0.72)"><g class="end-kennel">
-          <path d="M-148 -152 L0 -234 L148 -152 Z" fill="#B8895A"/>
-          <path d="M-160 -150 L0 -244 L160 -150 L142 -132 L0 -212 L-142 -132 Z" fill="#8C6134"/>
-          <rect x="-142" y="-152" width="284" height="152" rx="8" fill="#C69A6A"/>
-          <path d="M-54 0 L-54 -84 q54 -42 108 0 L54 0 Z" fill="#4A3520"/>
-        </g></g>
+    <section class="scene s8" aria-label="Umeka">
+      <svg viewBox="0 0 1600 900" role="img" aria-label="Umeka">
+      <defs>
+        <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#C8922A" stop-opacity="0.5"/>
+          <stop offset="0.55" stop-color="#C8922A" stop-opacity="0.13"/>
+          <stop offset="1" stop-color="#C8922A" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1600" height="900" fill="#160F07"/>
+      <ellipse class="halo" cx="800" cy="820" rx="540" ry="250" fill="url(#halo)"/>
+      <g transform="translate(800,884) scale(0.62)">
+        <path d="M-148 -152 L0 -234 L148 -152 Z" fill="#B8895A"/>
+        <path d="M-160 -150 L0 -244 L160 -150 L142 -132 L0 -212 L-142 -132 Z" fill="#8C6134"/>
+        <rect x="-142" y="-152" width="284" height="152" rx="8" fill="#C69A6A"/>
+        <path d="M-54 0 L-54 -84 q54 -42 108 0 L54 0 Z" fill="#4A3520"/>
+      </g>
       </svg>
+      
       <div class="card end">
-        <p class="wordmark">UMEKA</p>
+        <svg class="endmark" viewBox="0 0 394 376" aria-hidden="true"><use href="#umekaLock" width="394" height="376"/></svg>
         <p class="big">Termite&#8209;proof. Weather&#8209;proof. Worry&#8209;proof.</p>
         <div class="rule"></div>
-        <p class="sub">Plywood · Block Board · Flush Doors</p>
         <p class="eyebrow">Build it once. Build it with Umeka.</p>
       </div>
     </section>
 
+    <svg class="watermark" viewBox="-140 -140 280 280" aria-hidden="true">
+      <use href="#umekaMark" x="-140" y="-140" width="280" height="280"/>
+    </svg>
+
+    <div class="poster" id="poster">
+      <svg class="postermark" viewBox="0 0 394 376" aria-hidden="true"><use href="#umekaLock" width="394" height="376"/></svg>
+      <h2>A Kennel Built to Last</h2>
+      <p>A short film about termites, weather, and one very good dog · 1:05</p>
+      <div class="row">
+        <button class="primary" id="startSound" type="button">▶ Play with narration</button>
+        <button class="ghost" id="startMute" type="button">Play without sound</button>
+      </div>
+    </div>
   </div>
 
   <div class="controls">
-    <button class="btn" id="playBtn" aria-label="Pause">
-      <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    <button class="btn" id="playBtn" aria-label="Play" type="button">
+      <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
     </button>
-    <button class="btn" id="replayBtn" aria-label="Replay from the start">
+    <button class="btn" id="replayBtn" aria-label="Replay from the start" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+    </button>
+    <button class="btn" id="soundBtn" aria-label="Mute narration" type="button">
+      <svg id="soundIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 2v2a8 8 0 0 1 0 16v2a10 10 0 0 0 0-20z"/></svg>
     </button>
     <div class="track" id="track" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="fill" id="fill"></div>
     </div>
-    <p class="time" id="time">0:00 / 1:01</p>
+    <p class="time" id="time">0:00 / 1:05</p>
   </div>
 
   <nav class="strip" id="strip" aria-label="Chapters"></nav>
 
-  <p class="note"><b>How to watch:</b> it plays on its own — space bar or the button pauses, the arrows on the timeline scrub, and each chapter below jumps straight to that scene. Everything you see is drawn and animated in the page itself, so it stays crisp at any size.</p>
+  <p class="note"><b>Narration</b> is spoken by your device's built-in voice, so it needs no download and
+  plays offline — press <b>Play with narration</b> to allow sound, or the speaker button to mute at any time.
+  Rain, hammer blows and the termite's bounce are generated live in the page. Space bar pauses, the timeline
+  scrubs, and each chapter below jumps straight to that scene.</p>
 </main>
 
 <script>
 (function () {
-  var SCENES = [
-    { t: 4.5,  name: 'Title'    },
-    { t: 7.0,  name: 'Walk home' },
-    { t: 8.5,  name: 'Termites' },
-    { t: 7.0,  name: 'The shop' },
-    { t: 9.0,  name: 'The build' },
-    { t: 5.5,  name: 'Reveal'   },
-    { t: 14.0, name: 'Seasons'  },
-    { t: 6.0,  name: 'Umeka'    }
-  ];
+  var SCENES = [{name:"Title",dur:5.5,cues:[[0.8,"say","Umeka presents. A kennel built to last."]]},{name:"Walk home",dur:7.5,cues:[[0.6,"say","After a long day, Ravi and Bruno walked home together, the way they did every evening."]]},{name:"Termites",dur:9,cues:[[0.8,"say","But something was wrong. Bruno's old kennel had been eaten hollow by termites. The wood crumbled at a touch."],[3.1,"thud",150]]},{name:"The shop",dur:8,cues:[[0.6,"say","So Ravi went to the Umeka dealer, and brought home a single sheet of Umeka plywood. Termite proof, and borer proof."],[5.0,"stamp",0]]},{name:"The build",dur:9,cues:[[0.6,"say","One weekend. One sheet. Panel by panel, a new kennel took shape."],[5.32,"thud",190],[6.12,"thud",190],[6.92,"thud",190],[7.720000000000001,"thud",190],[8.52,"thud",190]]},{name:"Reveal",dur:6,cues:[[0.8,"say","Bruno approved. Immediately."]]},{name:"Seasons",dur:14,cues:[[0.8,"say","Five summers came and went. Five monsoons. Five winters."],[7.4,"say","The sun did not warp it. The rain did not swell it. The cold did not crack it. And the termites never got in."],[4.6,"rain",3.4],[3.7,"ting",0],[8.3,"ting",0]]},{name:"Umeka",dur:6.5,cues:[[0.6,"say","Umeka. Termite proof. Weather proof. Worry proof. Build it once. Build it with Umeka."]]}];
 
-  var stage    = document.getElementById('stage');
-  var sceneEls = Array.prototype.slice.call(stage.querySelectorAll('.scene'));
-  var playBtn  = document.getElementById('playBtn');
+  var stage = document.getElementById('stage');
+  var sceneEls = [].slice.call(stage.querySelectorAll('.scene'));
+  var poster = document.getElementById('poster');
+  var playBtn = document.getElementById('playBtn');
   var playIcon = document.getElementById('playIcon');
-  var replayBtn= document.getElementById('replayBtn');
-  var track    = document.getElementById('track');
-  var fill     = document.getElementById('fill');
-  var timeEl   = document.getElementById('time');
-  var strip    = document.getElementById('strip');
+  var replayBtn = document.getElementById('replayBtn');
+  var soundBtn = document.getElementById('soundBtn');
+  var soundIcon = document.getElementById('soundIcon');
+  var track = document.getElementById('track');
+  var fill = document.getElementById('fill');
+  var timeEl = document.getElementById('time');
+  var strip = document.getElementById('strip');
 
-  var starts = [];
-  var total  = 0;
-  SCENES.forEach(function (s) { starts.push(total); total += s.t; });
+  var starts = [], total = 0;
+  SCENES.forEach(function (s) { starts.push(total); total += s.dur; });
 
-  var PLAY_D  = 'M8 5v14l11-7z';
+  var PLAY_D = 'M8 5v14l11-7z';
   var PAUSE_D = 'M6 4h4v16H6zM14 4h4v16h-4z';
+  var LOUD_D = 'M4 9v6h4l5 5V4L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 2v2a8 8 0 0 1 0 16v2a10 10 0 0 0 0-20z';
+  var MUTE_D = 'M4 9v6h4l5 5V4L8 9H4zm15.6 3l2.4-2.4-1.2-1.2L18.4 10.8 16 8.4l-1.2 1.2L17.2 12l-2.4 2.4 1.2 1.2 2.4-2.4 2.4 2.4 1.2-1.2z';
 
   var elapsed = 0, current = -1, playing = false, last = 0, raf = null;
+  var sound = true, started = false;
+  var timers = [], ctx = null, rainNode = null;
 
-  // Chapter rail
+  /* ---------------- audio: narration + synthesised effects ---------------- */
+  var synth = window.speechSynthesis || null;
+  var voice = null;
+  function pickVoice() {
+    if (!synth) return;
+    var vs = synth.getVoices() || [];
+    if (!vs.length) return;
+    var pref = [/en[-_]IN/i, /en[-_]GB/i, /en[-_]AU/i, /en[-_]US/i, /^en/i];
+    for (var i = 0; i < pref.length && !voice; i++) {
+      for (var j = 0; j < vs.length; j++) {
+        if (pref[i].test(vs[j].lang)) { voice = vs[j]; break; }
+      }
+    }
+  }
+  if (synth) { pickVoice(); synth.addEventListener('voiceschanged', pickVoice); }
+
+  function say(text) {
+    if (!sound || !synth) return;
+    var u = new SpeechSynthesisUtterance(text);
+    if (voice) { u.voice = voice; u.lang = voice.lang; }
+    u.rate = 0.94; u.pitch = 1.0; u.volume = 1;
+    try { synth.speak(u); } catch (e) {}
+  }
+
+  function audio() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function noiseBuffer(c, seconds) {
+    var buf = c.createBuffer(1, c.sampleRate * seconds, c.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function thud(freq) {
+    var c = sound && audio(); if (!c) return;
+    var t = c.currentTime;
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.4, t + 0.16);
+    g.gain.setValueAtTime(0.28, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    osc.connect(g).connect(c.destination); osc.start(t); osc.stop(t + 0.24);
+    var src = c.createBufferSource(), hp = c.createBiquadFilter(), ng = c.createGain();
+    src.buffer = noiseBuffer(c, 0.12); hp.type = 'highpass'; hp.frequency.value = 1600;
+    ng.gain.setValueAtTime(0.16, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    src.connect(hp).connect(ng).connect(c.destination); src.start(t); src.stop(t + 0.12);
+  }
+
+  function ting() {
+    var c = sound && audio(); if (!c) return;
+    var t = c.currentTime;
+    [1720, 2480].forEach(function (f, i) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.12 - i * 0.05, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.5);
+    });
+  }
+
+  function rain(seconds) {
+    var c = sound && audio(); if (!c) return;
+    stopRain();
+    var t = c.currentTime;
+    var src = c.createBufferSource(), lp = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = noiseBuffer(c, 2); src.loop = true;
+    lp.type = 'lowpass'; lp.frequency.value = 5200;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.11, t + 0.7);
+    g.gain.setValueAtTime(0.11, t + seconds - 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
+    src.connect(lp).connect(g).connect(c.destination);
+    src.start(t); src.stop(t + seconds + 0.1);
+    rainNode = { src: src, gain: g };
+  }
+  function stopRain() {
+    if (!rainNode) return;
+    try { rainNode.gain.gain.cancelScheduledValues(0); rainNode.gain.gain.value = 0; rainNode.src.stop(); } catch (e) {}
+    rainNode = null;
+  }
+
+  function clearCues() {
+    timers.forEach(clearTimeout); timers = [];
+    stopRain();
+  }
+
+  function fireCue(kind, arg) {
+    if (kind === 'say') say(arg);
+    else if (kind === 'thud') thud(arg);
+    else if (kind === 'ting') ting();
+    else if (kind === 'rain') rain(arg);
+  }
+
+  /* schedule everything in the current scene that hasn't happened yet */
+  function scheduleCues(idx, localTime) {
+    clearCues();
+    var cues = SCENES[idx].cues || [];
+    cues.forEach(function (c) {
+      var at = c[0];
+      if (at < localTime - 0.25) return;
+      timers.push(setTimeout(function () { fireCue(c[1], c[2]); }, Math.max(0, (at - localTime) * 1000)));
+    });
+  }
+
+  /* ---------------------------- playback ---------------------------- */
   SCENES.forEach(function (s, i) {
     var b = document.createElement('button');
-    b.className = 'chap';
-    b.type = 'button';
+    b.className = 'chap'; b.type = 'button';
     b.innerHTML = '<span>' + String(i + 1).padStart(2, '0') + '</span>' + s.name;
     b.addEventListener('click', function () { seek(starts[i] + 0.001); play(); });
     strip.appendChild(b);
   });
-  var chapEls = Array.prototype.slice.call(strip.children);
+  var chapEls = [].slice.call(strip.children);
 
-  // Timeline ticks
   starts.slice(1).forEach(function (st) {
     var t = document.createElement('div');
-    t.className = 'tick';
-    t.style.left = (st / total * 100) + '%';
+    t.className = 'tick'; t.style.left = (st / total * 100) + '%';
     track.appendChild(t);
   });
 
-  function fmt(s) {
-    s = Math.max(0, Math.floor(s));
-    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  }
+  function fmt(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function sceneAt(t) { for (var i = SCENES.length - 1; i >= 0; i--) { if (t >= starts[i]) return i; } return 0; }
 
-  function sceneAt(t) {
-    for (var i = SCENES.length - 1; i >= 0; i--) { if (t >= starts[i]) return i; }
-    return 0;
-  }
-
-  function showScene(i) {
+  function showScene(i, localTime) {
     if (i === current) return;
     current = i;
     sceneEls.forEach(function (el, n) {
-      if (n === i) {
-        // Re-trigger the scene's keyframes from frame one.
-        el.classList.remove('is-active');
-        void el.offsetWidth;
-        el.classList.add('is-active');
-      } else {
-        el.classList.remove('is-active');
-      }
+      if (n === i) { el.classList.remove('is-active'); void el.offsetWidth; el.classList.add('is-active'); }
+      else el.classList.remove('is-active');
     });
     chapEls.forEach(function (el, n) { el.setAttribute('aria-current', n === i ? 'true' : 'false'); });
+    if (synth) synth.cancel();
+    if (playing) scheduleCues(i, localTime || 0);
   }
 
   function render() {
@@ -937,61 +1842,92 @@ body {
 
   function tick(now) {
     if (!playing) return;
-    var dt = (now - last) / 1000;
-    last = now;
-    elapsed += dt;
-    if (elapsed >= total) { elapsed = total; render(); pause(); return; }
-    showScene(sceneAt(elapsed));
+    elapsed += (now - last) / 1000; last = now;
+    if (elapsed >= total) { elapsed = total; render(); pause(true); return; }
+    showScene(sceneAt(elapsed), elapsed - starts[sceneAt(elapsed)]);
     render();
     raf = requestAnimationFrame(tick);
   }
 
   function play() {
-    if (elapsed >= total) elapsed = 0;
+    if (elapsed >= total) { elapsed = 0; current = -1; }
     playing = true;
     stage.classList.remove('is-paused');
     playIcon.firstElementChild.setAttribute('d', PAUSE_D);
     playBtn.setAttribute('aria-label', 'Pause');
-    showScene(sceneAt(elapsed));
+    var i = sceneAt(elapsed);
+    var wasSame = (i === current);
+    showScene(i, elapsed - starts[i]);
+    if (wasSame) {
+      if (synth && synth.paused) synth.resume();
+      else scheduleCues(i, elapsed - starts[i]);
+    }
     last = performance.now();
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(tick);
   }
 
-  function pause() {
+  function pause(ended) {
     playing = false;
     stage.classList.add('is-paused');
     playIcon.firstElementChild.setAttribute('d', PLAY_D);
     playBtn.setAttribute('aria-label', 'Play');
     cancelAnimationFrame(raf);
+    clearCues();
+    if (synth) { if (ended) synth.cancel(); else synth.pause(); }
   }
 
   function seek(t) {
     elapsed = Math.max(0, Math.min(total, t));
-    current = -1;                  // force the scene to restart cleanly
-    showScene(sceneAt(elapsed));
+    current = -1;
+    if (synth) synth.cancel();
+    clearCues();
+    showScene(sceneAt(elapsed), elapsed - starts[sceneAt(elapsed)]);
     render();
   }
 
+  function setSound(on) {
+    sound = on;
+    soundIcon.firstElementChild.setAttribute('d', on ? LOUD_D : MUTE_D);
+    soundBtn.classList.toggle('is-off', !on);
+    soundBtn.setAttribute('aria-label', on ? 'Mute narration' : 'Unmute narration');
+    if (!on) { if (synth) synth.cancel(); stopRain(); }
+    else if (playing) scheduleCues(current, elapsed - starts[current]);
+  }
+
+  function start(withSound) {
+    if (started) return;
+    started = true;
+    poster.classList.add('is-gone');
+    setSound(withSound);
+    if (withSound) { audio(); if (synth) { try { synth.cancel(); } catch (e) {} } }
+    seek(0); play();
+  }
+
+  document.getElementById('startSound').addEventListener('click', function () { start(true); });
+  document.getElementById('startMute').addEventListener('click', function () { start(false); });
   playBtn.addEventListener('click', function () { playing ? pause() : play(); });
   replayBtn.addEventListener('click', function () { seek(0); play(); });
+  soundBtn.addEventListener('click', function () { setSound(!sound); });
 
   track.addEventListener('click', function (e) {
     var r = track.getBoundingClientRect();
-    seek((e.clientX - r.left) / r.width * total);
-    play();
+    seek((e.clientX - r.left) / r.width * total); play();
   });
   track.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowRight') { seek(elapsed + 3); e.preventDefault(); }
-    if (e.key === 'ArrowLeft')  { seek(elapsed - 3); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { seek(elapsed - 3); e.preventDefault(); }
   });
   document.addEventListener('keydown', function (e) {
-    if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playing ? pause() : play(); }
+    if (e.code === 'Space' && e.target === document.body) {
+      e.preventDefault();
+      if (!started) start(true); else playing ? pause() : play();
+    }
   });
+  window.addEventListener('pagehide', function () { if (synth) synth.cancel(); });
 
-  seek(0);
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (calm.matches) { pause(); showScene(0); } else { play(); }
+  showScene(0, 0);
+  render();
 })();
 </script>
 </body>
